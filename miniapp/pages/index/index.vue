@@ -5,8 +5,8 @@
 			<view class="left">
 				<image src="https://tse4-mm.cn.bing.net.th/id/OIP-C.Xd88RmKtrH3ORAfPnL3gwAAAAA?w=168&h=180&c=7&r=0&o=5&dpr=1.3&pid=1.7" mode="aspectFill"></image>
 				<view class="text-wrap">
-					<view class="text-main">{{greeting}}，猫咪健康管家</view>
-					<view class="text-sub">专业猫咪健康管理助手</view>
+					<view class="text-main">{{greeting}}，{{userName}}</view>
+					<!-- <view class="text-sub">专业猫咪健康管理助手</view> -->
 				</view>
 			</view>
 			<view class="right">
@@ -230,7 +230,31 @@
 
 <script setup>
 import TabBar from '@/components/TabBar.vue'
-import { ref, computed } from 'vue';
+import { ref, computed,onMounted } from 'vue';
+import { getUserInfo } from '../../api/user.js'
+import { userInfo } from 'os';
+
+const userName = ref(''); // 初始值为空
+onMounted(async()=>{
+	// 控制台打印严格模式状态
+	  console.log('Vue 严格模式是否开启：', __VUE_STRICT_MODE__)
+	
+ 	const userId = uni.getStorageSync('userId')
+	const res = await getUserInfo(userId)
+	if (res?.data) {
+	// console.log("==============",res.data)
+	 userName.value = res.data.userName; // 赋值给响应式变量
+	 uni.setStorageSync('userName', res.data.userName)
+	uni.setStorageSync('userAge', res.data.userAge)
+	uni.setStorageSync('userSex', res.data.userSex)
+	uni.setStorageSync('userEmail', res.data.userEmail)
+	uni.setStorageSync('userTel', res.data.userTel)
+	uni.setStorageSync('userImgPath', res.data.imgPath)
+	}
+	
+})
+
+
 
 // 是否显示角标
 const showBadge = ref(true);

@@ -194,7 +194,7 @@ const logout = () => {
     left: 0;
     right: 0;
     height: 220rpx;
-    background: linear-gradient(135deg, #43a047, #81c784);
+    background: linear-gradient(135deg, #66d1ff, #3182CE);
     border-bottom-left-radius: 40rpx;
     border-bottom-right-radius: 40rpx;
   }
