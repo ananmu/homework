@@ -86,13 +86,13 @@
         <view class="section-title">账户操作</view>
         
         <view class="action-list">
-          <view class="action-item" @click="editProfile">
+          <!-- <view class="action-item" @click="editProfile">
             <view class="action-label">
               <uni-icons type="compose" size="22" color="#43a047"></uni-icons>
               <text>编辑资料</text>
             </view>
             <uni-icons type="right" size="20" color="#ccc"></uni-icons>
-          </view>
+          </view> -->
           
           <view class="action-item" @click="logout">
             <view class="action-label">
@@ -125,12 +125,12 @@ const defaultAvatar = 'https://tse4-mm.cn.bing.net/th/id/OIP-C.Xd88RmKtrH3ORAfPn
 
 // 模拟用户数据（实际项目中从接口/缓存获取）
 const userInfo = ref({
-  user_name: '张三',
-  user_age: 35,
-  user_sex: '男',
-  user_email: 'zhangsan@example.com',
-  user_tel: '13800138000',
-  img_path: 'https://tse4-mm.cn.bing.net/th/id/OIP-C.Xd88RmKtrH3ORAfPnL3gwAAAAA?w=168&h=180&c=7&r=0&o=5&dpr=1.3&pid=1.7' // 实际项目中替换为用户头像地址
+  user_name: uni.getStorageSync('userName'),
+  user_age: uni.getStorageSync('userAge'),
+  user_sex: uni.getStorageSync('userSex'),
+  user_email:uni.getStorageSync('userEmail'),
+  user_tel: uni.getStorageSync('userTel'),
+  img_path: uni.getStorageSync('userImgPath') // 实际项目中替换为用户头像地址
 })
 
 // 处理头像加载失败
