@@ -3,7 +3,7 @@ server:
 spring:
   application:
     name: "PigHealthSmartMedicine"
-    description: "面向生猪健康管理的智慧医药系统"
+    description: "猫咪健康百科问答系统"
   # 数据源配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -40,7 +40,7 @@ spring:
             class: javax.net.ssl.SSLSocketFactory
             fallback: false
     valid: 30
-    title: "面向生猪健康管理的智慧医药系统 - 用户认证"
+    title: "猫咪健康百科问答系统 - 用户认证"
     template: "您的动态验证码为：<strong style='color: red'>%s</strong>，%d分钟内有效，若非本人操作，请勿泄露。"
   data:
     redis:
@@ -114,8 +114,8 @@ springdoc:
 knife4j:
   enable: true
   api:
-    title: "面向生猪健康管理的智慧医药系统 API 文档"
-    description: "这是一个用于面向生猪健康管理的智慧医药系统API文档"
+    title: "猫咪健康百科问答系统 API 文档"
+    description: "这是猫咪健康百科问答系统API文档"
     version: 1.0.0
     contact:
       name: linyi

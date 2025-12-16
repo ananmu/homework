@@ -3,13 +3,13 @@
 		<!-- 顶部用户信息栏 -->
 		<view class="user">
 			<view class="left">
-				<image src="https://tse4-mm.cn.bing.net.th/id/OIP-C.Xd88RmKtrH3ORAfPnL3gwAAAAA?w=168&h=180&c=7&r=0&o=5&dpr=1.3&pid=1.7" mode="aspectFill"></image>
+				<image :src="userImgPath" mode="aspectFill"></image>
 				<view class="text-wrap">
 					<view class="text-main">{{greeting}}，{{userName}}</view>
 					<!-- <view class="text-sub">专业猫咪健康管理助手</view> -->
 				</view>
 			</view>
-			<view class="right">
+			<!-- <view class="right">
 				<view class="icon-wrap" @click="showNotice">
 					<uni-icons class="icon icon1" type="notification" size="25" color="#666"></uni-icons>
 					<view v-if="showBadge" class="badge"></view>
@@ -17,7 +17,7 @@
 				<view class="icon-wrap" @click="gotoSetting">
 					<uni-icons class="icon icon2" type="gear" size="25" color="#666"></uni-icons>
 				</view>
-			</view>
+			</view> -->
 		</view>
 		
 		<!-- 主滚动区域 -->
@@ -123,7 +123,7 @@
 						</view>
 						<view class="card-content">
 							<view class="card-title">知识库</view>
-							<view class="card-desc">养殖知识，最新资讯</view>
+							<view class="card-desc">养猫知识，最新资讯</view>
 						</view>
 						<view class="card-footer">
 							<view class="card-hint">去学习</view>
@@ -235,15 +235,18 @@ import { getUserInfo } from '../../api/user.js'
 import { userInfo } from 'os';
 
 const userName = ref(''); // 初始值为空
+const userImgPath = ref(''); // 初始值为空
 onMounted(async()=>{
 	// 控制台打印严格模式状态
 	  console.log('Vue 严格模式是否开启：', __VUE_STRICT_MODE__)
 	
  	const userId = uni.getStorageSync('userId')
+	
 	const res = await getUserInfo(userId)
 	if (res?.data) {
 	// console.log("==============",res.data)
 	 userName.value = res.data.userName; // 赋值给响应式变量
+	 userImgPath.value = res.data.imgPath
 	 uni.setStorageSync('userName', res.data.userName)
 	uni.setStorageSync('userAge', res.data.userAge)
 	uni.setStorageSync('userSex', res.data.userSex)
