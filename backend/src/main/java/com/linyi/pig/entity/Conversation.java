@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import java.io.Serializable;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -90,5 +91,7 @@ public class Conversation implements Serializable {
     @TableField("response_time")
     @Schema(name = "responseTime",description = "AI响应时间（秒）",type = "decimal")
     private BigDecimal responseTime;
+
+
 
 }
