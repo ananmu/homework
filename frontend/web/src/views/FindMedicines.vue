@@ -1,114 +1,114 @@
-<!-- src/views/FineMedicine.vue -->
 <template>
   <div class="medicine-page">
-    <div class="nav2">
-      <nav2 />
+    <div class="nav-header-bg">
+      <div class="nav-center">
+         <nav2 />
+      </div>
     </div>
 
-    <div class="container">
-      <!-- 左侧 tag 过滤 -->
+    <div class="main-container">
+
       <aside class="left-panel" :class="{ collapsed: collapsedTags }">
         <div class="tags-header">
-          <h3>分类筛选</h3>
+          <div class="filter-title">
+            <el-icon><Filter /></el-icon> 分类筛选
+          </div>
           <button class="collapse-btn" @click="collapsedTags = !collapsedTags">
             {{ collapsedTags ? '展开' : '收起' }}
           </button>
         </div>
+
         <div class="tag-list">
           <button
-            class="tag"
+            class="category-btn"
             :class="{ active: currentTag === '' }"
             @click="selectTag('')"
-            tabindex="0"
-          >全部</button>
+          >
+            全部
+          </button>
 
           <button
             v-for="t in allTags"
             :key="t"
-            class="tag"
+            class="category-btn"
             :class="{ active: currentTag === t }"
             @click="selectTag(t)"
-            tabindex="0"
-          >{{ t }}</button>
+          >
+            {{ t }}
+          </button>
         </div>
       </aside>
 
-      <!-- 右侧 主区 -->
       <main class="right-panel">
-        <!-- 搜索栏 -->
-        <div class="toolbar">
+
+        <div class="search-section">
           <el-input
             v-model="searchText"
-            placeholder="搜索药品名 / 适应症 / 关键词"
+            placeholder="🔍 搜索药品名 / 适应症 / 关键词..."
             clearable
+            size="large"
             @clear="onSearchClear"
             @input="onSearchInput"
-            class="search-input"
+            class="search-input-force-visible"
           >
-            <template #prefix>
-              <i class="iconfont icon-search" />
-            </template>
           </el-input>
         </div>
 
-        <!-- 列表区 -->
         <section class="list-area">
           <div v-if="loading" class="skeleton-wrap">
-            <!-- 简单骨架占位 -->
-            <div class="skeleton-card" v-for="n in 6" :key="n"></div>
+            <div class="skeleton-card" v-for="n in 4" :key="n"></div>
           </div>
 
           <div v-else>
             <div v-if="filteredList.length === 0" class="no-result">
-              没有找到符合条件的药品。试试清除筛选或更换关键词。
+              <el-empty description="未找到相关药品" />
             </div>
 
-            <div class="grid">
+            <div class="medicine-list">
               <article
                 v-for="medicine in pagedList"
                 :key="medicine.id"
-                class="card"
-                tabindex="0"
-                role="button"
+                class="medicine-card"
                 @click="openDetail(medicine.id)"
-                @keydown.enter="openDetail(medicine.id)"
               >
-                <div class="thumb-wrap">
-                  <!-- 懒加载并设置占位尺寸 -->
+                <div class="card-img-box">
                   <img
                     :src="formatImagePath(medicine.imgPath)"
-                    alt="封面"
-                    class="thumb"
+                    alt="药品封面"
                     loading="lazy"
-                    width="220"
-                    height="220"
                   />
                 </div>
 
-                <div class="card-body">
-                  <header class="card-head">
-                    <h4 class="title">{{ medicine.medicineName }}</h4>
-                    <div class="price">¥{{ Number(medicine.medicinePrice).toFixed(2) }}</div>
-                  </header>
+                <div class="card-content">
+                  <div class="card-header">
+                    <h4 class="card-title">{{ medicine.medicineName }}</h4>
+                    <span class="card-price">¥{{ Number(medicine.medicinePrice).toFixed(2) }}</span>
+                  </div>
 
-                  <p class="desc">{{ medicine.medicineEffect }}</p>
-                  <span class="desc ">禁忌：<div class="taboo">{{ medicine.taboo }}</div></span>
-                  <span class="desc  ">药效：<div class="keyword">{{ medicine.keyword }}</div></span>
-                  <div class="meta">
-                    <div class="medicine-box">
-                      <span class="brand">品牌：{{ medicine.medicineBrand }}</span>
-                      
+                  <p class="card-desc">{{ medicine.medicineEffect }}</p>
+
+                  <div class="card-meta-rows">
+                    <div class="meta-row warning" v-if="medicine.taboo">
+                      <span class="label">禁忌：</span>
+                      <span class="text">{{ medicine.taboo }}</span>
                     </div>
-                    <span
-                        class="type"
-                        :class="getTypeClass(medicine.medicineType)"
-                      >{{ getMedicineTypeName(medicine.medicineType) }}
-                   </span>
+
+                    <div class="meta-row success">
+                       <span class="label">药效：</span>
+                       <span class="text">{{ medicine.keyword }}</span>
+                    </div>
+
+                    <div class="meta-row info">
+                      <span class="brand-tag">品牌：{{ medicine.medicineBrand }}</span>
+                      <span class="type-tag" :class="getTypeClass(medicine.medicineType)">
+                        {{ getMedicineTypeName(medicine.medicineType) }}
+                      </span>
+                    </div>
                   </div>
 
                   <div class="card-footer">
-                    <span class="usage">用法：{{ shorten(medicine.usAge, 30) }}</span>
-                    <span class="tag-warning">⚠️ 切忌乱用</span>
+                    <span class="usage-text">用法：{{ shorten(medicine.usAge, 30) }}</span>
+                    <span class="danger-tip" v-if="medicine.taboo">⚠️ 切忌乱用</span>
                   </div>
                 </div>
               </article>
@@ -116,17 +116,15 @@
           </div>
         </section>
 
-        <!-- 分页 -->
         <footer class="pagination-wrap">
           <el-pagination
             v-if="filteredList.length > 0"
+            background
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :total="filteredList.length"
-            layout="total, sizes, prev, pager, next, jumper"
-            :page-sizes="[4, 8, 12, 16]"
+            layout="prev, pager, next"
             @current-change="handlePageChange"
-            @size-change="handleSizeChange"
           />
         </footer>
       </main>
@@ -135,298 +133,220 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, shallowRef } from 'vue'
+import { ref, computed, onMounted, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
+import { Filter } from '@element-plus/icons-vue'
 import nav2 from '@/components/nav2.vue'
-import { medicinePage, getmedicineInfo } from '@/api/admin/medicine.js'
-import debounce from 'lodash/debounce' // 若项目未安装 lodash，可使用自写防抖
+import { medicinePage } from '@/api/admin/medicine.js'
+import debounce from 'lodash/debounce'
 
-// 状态
 const router = useRouter()
 const collapsedTags = ref(false)
 const currentTag = ref('')
 const searchText = ref('')
 const loading = ref(true)
-const total = ref(0)
 const currentPage = ref(1)
-const pageSize = ref(4)
-// 使用 shallowRef 来减少深度响应开销
-const medicinePageData = shallowRef([]) // 当前页后端返回的数据
-const allItemsCache = shallowRef([]) // 可选：完整数据缓存（若后端支持一次性拉取）
-const medicines = ref([])
+const pageSize = ref(5)
+const medicinePageData = shallowRef([])
+const allItemsCache = shallowRef([])
 
-// 获取列表（后端分页）
-const fetchData = async (page = currentPage.value, size = pageSize.value) => {
+// API 与 逻辑部分保持不变
+const fetchData = async () => {
   loading.value = true
   try {
     const res = await medicinePage({ pageNum: 1, pageSize: 999 })
-    // 你的后端接口可能包裹在 res.data 或直接 res，按实际调整
     if (res && (res.code === 200 || res.data)) {
-      // 兼容多种返回：优先用 res.data.data
-      const data = res.data.data 
+      const data = res.data.data || res.data || []
       medicinePageData.value = data
-      total.value = res.data?.total ?? res.total ?? (data?.length || 0)
-      medicines.value = res.data.data
-      // 可选：维护全量缓存（用于客户端过滤/快速搜索，不适合大数据）
-      // allItemsCache.value = allItemsCache.value.concat(data)
-    } else {
-      // 错误处理
-      medicinePageData.value = []
-      total.value = 0
+      allItemsCache.value = data
     }
   } catch (e) {
-    console.error('fetch medicine error', e)
-    medicinePageData.value = []
+    console.error(e)
   } finally {
     loading.value = false
   }
 }
 
-// 初始加载
-onMounted(() => {
-  fetchData()
-})
+onMounted(() => { fetchData() })
 
-// 搜索防抖：300ms
-const debouncedSearch = debounce((val) => {
-  // 优先做后端搜索（如果接口支持），否则在客户端过滤
-  // 假设后端支持传关键字：medicinePage({pageNum:1,pageSize,keyword:val})
-  currentPage.value = 1
-  fetchData(1, pageSize.value)
-}, 300)
+const debouncedSearch = debounce(() => { currentPage.value = 1 }, 300)
+function onSearchInput() { debouncedSearch() }
+function onSearchClear() { searchText.value = ''; currentPage.value = 1 }
+function selectTag(tag) { currentTag.value = tag; currentPage.value = 1 }
+const handlePageChange = (page) => { currentPage.value = page }
+function openDetail(id) { router.push({ name: 'MedicineDetail', params: { id } }) }
 
-function onSearchInput() {
-  debouncedSearch(searchText.value)
-}
-function onSearchClear() {
-  searchText.value = ''
-  currentPage.value = 1
-  fetchData(1, pageSize.value)
-}
-
-// Tag 选择
-function selectTag(tag) {
-  currentTag.value = tag
-  currentPage.value = 1
-  fetchData(1, pageSize.value)
-}
-
-
-
-
-// 分页逻辑
-const displayedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredList.value.slice(start, end)
-})
-
-
-// 切换页
-const handlePageChange = (page) => {
-  currentPage.value = page
-}
-
-// 切换分页大小
-const handleSizeChange = (size) => {
-  pageSize.value = size
-  currentPage.value = 1
-}
-
-// 跳详情页（路由）
-function openDetail(id) {
-  router.push({ name: 'MedicineDetail', params: { id } })
-}
-
-// 计算 allTags（若后端未提供 tags，可由当前页或全量缓存生成）
 const allTags = computed(() => {
   const set = new Set()
-  // 优先用 full cache，否则用当前页数据提取
-  const source = allItemsCache.value.length ? allItemsCache.value : (medicinePageData.value || [])
+  const source = allItemsCache.value
   source.forEach((it) => {
-    (it.keyword || '').split(',').forEach(k => {
-      const s = k.trim()
-      if (s) set.add(s)
-    })
+    (it.keyword || '').split(/[,，]/).forEach(k => { const s = k.trim(); if (s) set.add(s) })
   })
   return Array.from(set)
 })
 
-// filteredList 与分页：如果你使用后端分页并且后端已做过滤，则 medicinePageData 就是最终数据；
-// 否则在客户端做过滤（下面示例做客户端过滤 on current page items）
 const filteredList = computed(() => {
   const list = medicinePageData.value || [];
   const q = searchText.value.trim().toLowerCase();
   return list.filter(item => {
-    const hitTag = !currentTag.value || (item.keyword || '').split(',').map(s => s.trim()).includes(currentTag.value);
-    const hitKeyword = !q ||
-      (item.medicineName || '').toLowerCase().includes(q) ||
-      (item.medicineEffect || '').toLowerCase().includes(q) ||
-      (item.keyword || '').toLowerCase().includes(q);
+    const hitTag = !currentTag.value || (item.keyword || '').includes(currentTag.value);
+    const hitKeyword = !q || (item.medicineName || '').toLowerCase().includes(q) || (item.medicineEffect || '').toLowerCase().includes(q) || (item.keyword || '').toLowerCase().includes(q);
     return hitTag && hitKeyword;
   });
 });
 
-// pagedList 显示当前页（filteredList 已基于 current backend page；如果需要 client pagination 再切分）
 const pagedList = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value;
   const end = start + pageSize.value;
   return filteredList.value.slice(start, end);
 });
 
-// small utilities
-const getMedicineTypeName = (t) => {
-  switch (+t) {
-    case 0: return '西药'
-    case 1: return '中药'
-    case 2: return '中成药'
-    default: return '未知'
-  }
-}
-const getTypeClass = (t) => {
-  if (t === 0) return 'western'
-  if (t === 1) return 'chinese'
-  return 'neutral'
-}
+const getMedicineTypeName = (t) => { const map = { 0: '西药', 1: '中药', 2: '中成药' }; return map[+t] || '其他' }
+const getTypeClass = (t) => { if (t === 0) return 'western'; if (t === 1) return 'chinese'; return 'neutral' }
 const formatImagePath = (p) => (p || '').replace(/[<>]/g, '')
-const shorten = (str = '', len = 40) => (str.length > len ? str.slice(0, len) + '…' : str)
+const shorten = (str, len) => (str && str.length > len ? str.slice(0, len) + '…' : str)
 </script>
 
 <style scoped>
-/* 整体容器 */
-.container {
+/* ================= CSS 配色核心修复区 ================= */
+
+/* 1. 全局背景：改为淡米黄色 (#fffdf5)
+   这是猫咪主题页面的核心基调
+*/
+.medicine-page {
+  background-color: #fffdf5; /* 核心修改 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 2. 顶部导航背景：改为纯白 (#ffffff)
+   并加上一条淡黄色的底边
+*/
+.nav-header-bg {
+  width: 100%;
+  background-color: #ffffff !important; /* 核心修改 */
+  border-bottom: 1px solid #f0e6d2;      /* 核心修改 */
+  padding-top: 10px;
+  padding-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02); /* 增加一点点轻微的层次感 */
+}
+.nav-center {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 主容器布局 */
+.main-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 50px auto 30px auto;
   display: flex;
   gap: 24px;
-  margin: 18px;
-}
-.nav2{
-  height: 70px;
+  padding: 0 20px;
+  align-items: flex-start;
 }
 
-/* 左侧 tag 面板 */
+/* 3. 左侧分类栏：必须是纯白背景 (#ffffff)
+   这样才能在米黄背景上显现出来，并加上阴影
+*/
 .left-panel {
-  width: 220px;
-  min-width: 160px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+  width: 180px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 20px;
+  background: #ffffff; /* 核心修改 */
+  border-radius: 16px; /* 加圆角 */
+  padding: 16px;       /* 加内边距 */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03); /* 加阴影 */
 }
-.left-panel.collapsed {
-  width: 56px;
-  overflow: hidden;
-  padding-left: 10px;
-}
+.left-panel.collapsed { width: 60px; padding: 16px 8px; }
+
 .tags-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom: 12px;
-}
-.tag-list {
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.tag {
-  border: none;
-  background: #f0f6ff;
-  color: #2c6bbe;
-  padding: 8px 12px;
-  border-radius: 999px;
-  text-align: center;
-  cursor: pointer;
-  transition: transform .15s ease, background .15s;
-}
-.tag:focus { outline: none; box-shadow: 0 0 0 3px rgba(64,158,255,0.08); }
-.tag.active { background: #16a34a; color: #fff; transform: translateX(4px); }
-
-/* 右侧内容区域 */
-.right-panel {
-  flex: 1;
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-}
-
-/* 工具条 */
-.toolbar {
-  display:flex;
-  align-items:center;
-  justify-content: center;
-}
-.search-input { 
-  max-width: 640px; 
-  width:100%; 
-  background:gray;
-}
-
-.grid{
-  margin: 30px 30px;
-  width: 75vw;
-  justify-content: center;
-  border: 1px solid #eee;
-}
-.card {
-  display:flex;
-  gap: 100px;
-  background: #fff;
-  padding: 14px;
-  border-radius: 122px;
-  box-shadow: 0 6px 18px rgba(16,24,40,0.04);
-  cursor:pointer;
-  transition: transform .18s ease, box-shadow .18s;
-  border-bottom: 1px solid #eee;
-}
-.card:focus { outline: none; box-shadow: 0 10px 30px rgba(16,24,40,0.08); transform: translateY(-4px); }
-.card:hover { transform: translateY(-6px); box-shadow: 0 14px 32px rgba(16,24,40,0.06); }
-
-.thumb-wrap { width: 220px; height: 220px; flex-shrink:0; border-radius:8px; overflow:hidden; }
-.thumb { width: 100%; height:100%; object-fit: cover; display:block; }
-
-/* 卡片内容 */
-.card-body { flex:1; display:flex; flex-direction:column; gap:8px; }
-.card-head { display:flex; justify-content:space-between; align-items:center; }
-.title { font-size: 16px; font-weight: 700; color: #222; margin: 0; }
-.price { 
-  color: #f56c6c; 
-  font-weight: 700; 
-  font-size: 24px;
-  margin-right: 20px;
-}
-
-.desc {display: flex; color:#555; font-size:14px; margin:0; line-height:1.5; max-height:3em; overflow:hidden; text-overflow:ellipsis; }
-.keyword{
-  color: #16a34a;
-}
-.taboo{
-  color: rgb(146, 20, 20);
-}
-.meta { 
-  display:flex; 
-  gap:15px; 
-  align-items:center; 
-  font-size:14px;
-   color:#666;
-   }
-.medicine-box{
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 4px;
 }
-.type.western { color:#409eff; }
-.type.chinese { color:#67c23a; }
-.type.neutral { color:#e6a23c; }
+.filter-title { font-weight: 800; color: #333; display: flex; align-items: center; gap: 6px; font-size: 16px; }
+.collapse-btn { font-size: 12px; color: #888; border: 1px solid #ddd; background: #fff; padding: 2px 8px; cursor: pointer; border-radius: 4px; }
+.tag-list { display: flex; flex-direction: column; gap: 8px; }
 
-.card-footer { display:flex; justify-content:space-between; align-items:center; margin-top:auto; font-size:12px; color:#888; }
-.tag-warning { color: #f56c6c; font-weight:700; }
+.category-btn {
+  width: 100%; padding: 10px 16px; border: none; background: #f5f7fa; color: #606266;
+  border-radius: 20px; text-align: center; font-size: 14px; cursor: pointer; transition: all 0.2s; font-weight: 500;
+}
+.category-btn:hover { background: #e6eefb; color: #409eff; }
+.category-btn.active { background: #00c68e; color: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0, 198, 142, 0.3); }
 
-/* pagination */
-.pagination-wrap { 
-  display:flex; 
-  justify-content:center; 
-  margin-top:18px;
- }
+/* 右侧内容 */
+.right-panel { flex: 1; min-width: 0; }
 
-/* skeleton 占位 */
-.skeleton-wrap { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
-.skeleton-card { height: 220px; background: linear-gradient(90deg,#f3f5f8,#eef1f4,#f3f5f8); border-radius:12px; }
+.search-section {
+  margin-bottom: 30px;
+  padding: 0 10px;
+}
+
+/* 搜索框样式保持之前的“强制可见”状态 */
+:deep(.search-input-force-visible .el-input__wrapper) {
+  background-color: #fff !important;
+  border: 1px solid #aaa !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.06) !important;
+  border-radius: 8px;
+  padding: 6px 15px;
+  height: 48px;
+}
+:deep(.search-input-force-visible .el-input__wrapper:hover) { border-color: #666 !important; }
+:deep(.search-input-force-visible .el-input__wrapper.is-focus) { border-color: #00c68e !important; box-shadow: 0 0 0 3px rgba(0, 198, 142, 0.15) !important; }
+:deep(.search-input-force-visible .el-input__inner) { font-size: 15px; color: #333; }
+
+/* 卡片列表 */
+.medicine-list { display: flex; flex-direction: column; gap: 20px; }
+
+/* 4. 药品卡片：纯白背景 (#ffffff)
+*/
+.medicine-card {
+  display: flex;
+  background: #ffffff; /* 核心修改 */
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  border: 1px solid #f0f0f0; /* 边框颜色调淡一点 */
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; gap: 24px;
+}
+.medicine-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: #dcdfe6; }
+
+.card-price { position: absolute; top: 24px; right: 24px; font-size: 24px; font-weight: 700; color: #f56c6c; }
+
+.card-img-box {
+  width: 180px; height: 180px; flex-shrink: 0; border-radius: 8px; border: 1px solid #f2f2f2;
+  display: flex; align-items: center; justify-content: center; padding: 10px;
+  background: #fff; /* 图片背景纯白 */
+}
+.card-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.card-content { flex: 1; display: flex; flex-direction: column; padding-right: 60px; }
+.card-header { margin-bottom: 12px; }
+.card-title { font-size: 20px; font-weight: 700; color: #303133; margin: 0; }
+.card-desc { font-size: 14px; color: #606266; margin: 0 0 16px 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.card-meta-rows { display: flex; flex-direction: column; gap: 8px; font-size: 14px; flex: 1; }
+.meta-row { display: flex; align-items: baseline; }
+.meta-row .label { color: #909399; margin-right: 4px; min-width: 45px;}
+.meta-row.warning .text { color: #f56c6c; }
+.meta-row.success .text { color: #16a34a; }
+.meta-row.info { margin-top: auto; font-size: 13px; color: #909399; gap: 10px; align-items: center;}
+
+.brand-tag { background: #f4f4f5; padding: 2px 6px; border-radius: 4px; }
+.type-tag.western { color: #409eff; background: #ecf5ff; padding: 2px 6px; border-radius: 4px; }
+.type-tag.chinese { color: #67c23a; background: #f0f9eb; padding: 2px 6px; border-radius: 4px; }
+
+.card-footer { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ebeef5; display: flex; justify-content: space-between; font-size: 13px; color: #909399; }
+.danger-tip { color: #e6a23c; font-weight: bold; }
+
+.pagination-wrap { margin-top: 30px; display: flex; justify-content: center; padding-bottom: 40px;}
+.skeleton-wrap { display: flex; flex-direction: column; gap: 20px; }
+/* 骨架屏也要是白色 */
+.skeleton-card { height: 200px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
 </style>

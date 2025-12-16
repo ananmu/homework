@@ -1,16 +1,17 @@
 <template>
   <div class="find-illness-root">
-    <!-- 顶部导航占位（你已有 nav2 组件） -->
-    <div class="nav2">
+    <div class="nav2-wrapper">
       <nav2 />
     </div>
 
     <div class="container">
-      <!-- 左侧固定侧边栏（保留现状） -->
-      <aside class="fixed-sidebar">
+      <aside class="sidebar-card">
+        <div class="sidebar-header">
+          <span>全部病症</span>
+        </div>
         <ul class="type-list">
           <li :class="{ active: selectedKindId === null }" @click="filterByKind(null)">
-            全部疾病
+            全部
           </li>
           <li
             v-for="kind in illnessKindData"
@@ -23,112 +24,101 @@
         </ul>
       </aside>
 
-      <!-- 主要内容区域 -->
       <main class="content-area">
-        <!-- 顶部搜索行 -->
         <div class="top-controls">
-          <el-input
-            v-model="searchQuery"
-            placeholder="搜索疾病名称 / 症状 / 药物..."
-            clearable
-            @input="handleSearchInput"
-            @clear="handleClear"
-            class="search-input"
-            prefix-icon="el-icon-search"
-          />
-          <div class="spacer" />
+          <div class="search-box">
+            <el-input
+              v-model="searchQuery"
+              placeholder="搜索疾病名称 / 症状 / 药物..."
+              clearable
+              @input="handleSearchInput"
+              @clear="handleClear"
+              class="custom-search-input"
+            >
+              <template #prefix>
+                <el-icon class="search-icon"><Search /></el-icon>
+              </template>
+            </el-input>
+          </div>
           <div class="stats" v-if="totalCount !== null">共 {{ totalCount }} 条结果</div>
         </div>
 
-        <!-- 卡片网格 -->
-        <div class="card-grid" ref="cardGrid">
-          <transition-group name="list" tag="div" class="card-grid-inner">
+        <div class="card-list">
+          <transition-group name="list" tag="div">
             <div
               v-for="(item, index) in displayedItems"
               :key="item.id"
-              class="card-wrapper"
-              @mouseenter="hoverCard = item.id"
-              @mouseleave="hoverCard = null"
+              class="illness-card"
+              @click="gotoDetail(item)"
             >
-              <van-card class="custom-card" :hover-class="'no-hover'">
-                <template #desc>
-                  <div class="card-body" @click.stop="gotoDetail(item)">
-                    <!-- 左侧图片 -->
-                    <div class="card-left">
-                      <img class="illness-img" :src="getStableImage(item.id)" :alt="item.illnessName" />
+              <div class="card-img-box">
+                <img
+                  class="illness-img"
+                  :src="getStableImage(item.id)"
+                  :alt="item.illnessName"
+                  loading="lazy"
+                />
+              </div>
 
-                    </div>
+              <div class="card-info">
+                <div class="info-header">
+                  <h3 class="illness-name">
+                    {{ item.illnessName }}
+                    <span class="eng-name" v-if="item.engName">({{ item.engName }})</span>
+                  </h3>
+                  <div class="view-count">
+                    <el-icon><View /></el-icon> {{ item.pageviews || 0 }}
+                  </div>
+                </div>
 
-                    <!-- 右侧信息 -->
-                    <div class="card-right">
-                      <div class="card-top">
-                        <h3 class="card-title">{{ item.illnessName }}</h3>
-                        <div class="card-views">
-                          <van-icon name="eye" /> {{ item.pageviews || 0 }}
-                        </div>
-                      </div>
+                <div class="info-meta">
+                  <span class="meta-tag">分类: {{ item.kindName || getCategoryNameById(item.kindId) }}</span>
+                  <span class="meta-date">{{ formatDate(item.createTime) }}</span>
+                </div>
 
-                      <div class="card-meta">
-                        <span class="kind-name">{{ item.kindName || getCategoryNameById(item.kindId) }}</span>
-                        <span class="create-time"> · {{ formatDate(item.createTime) }}</span>
-                      </div>
+                <div class="info-body">
+                  <div class="desc-row">
+                    <span class="label">症状：</span>
+                    <span class="value text-content" v-html="shortHtml(item.illnessSymptom, 60)"></span>
+                  </div>
 
-                      <div class="card-descs">
-                        <div class="desc-row">
-                          <div class="label">诱发原因</div>
-                          <div class="value" v-html="shortHtml(item.includeReason, 80)"></div>
-                        </div>
-                        <div class="desc-row">
-                          <div class="label">主要症状</div>
-                          <div class="value" v-html="shortHtml(item.illnessSymptom, 80)"></div>
-                        </div>
-                        <div class="desc-row">
-                          <div class="label">特殊症状</div>
-                          <div class="value" v-html="shortHtml(item.specialSymptom, 60)"></div>
-                        </div>
-
-                        <div class="desc-row medicines" v-if="getMedicinesByIllnessId(item.id).length">
-                          <div class="label">对应药物</div>
-                          <div class="value medicine-list">
-                            <span
-                              v-for="(m, idx) in getMedicinesByIllnessId(item.id)"
-                              :key="m.id"
-                              class="medicine-link"
-                              @click.stop="handleViewCombinedInfo(item.id, m.id)"
-                            >
-                              {{ m.name }}<span v-if="idx < getMedicinesByIllnessId(item.id).length - 1">, </span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="card-actions">
-                        <el-button type="primary" plain @click.stop="gotoDetail(item)">查看详情</el-button>
-                      </div>
+                  <div class="desc-row" v-if="getMedicinesByIllnessId(item.id).length">
+                    <span class="label">主理药物：</span>
+                    <div class="medicine-tags">
+                      <span
+                        v-for="(m, idx) in getMedicinesByIllnessId(item.id)"
+                        :key="m.id"
+                        class="medicine-item"
+                        @click.stop="handleViewCombinedInfo(item.id, m.id)"
+                      >
+                        {{ m.name }}
+                      </span>
                     </div>
                   </div>
-                </template>
-              </van-card>
+                </div>
+
+                <div class="card-footer">
+                  <button class="custom-btn" @click.stop="gotoDetail(item)">查看详情</button>
+                </div>
+              </div>
             </div>
           </transition-group>
         </div>
 
-        <!-- 分页（保持现状） -->
         <div class="pagination-container">
           <el-pagination
             v-if="filteredItems.length > 0"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :total="filteredItems.length"
-            :page-sizes="[10, 20, 30, 40]"
-            layout="total, sizes, prev, pager, next, jumper"
+            :page-sizes="[10, 20, 30]"
+            layout="prev, pager, next"
+            background
             @current-change="handlePageChange"
             @size-change="handleSizeChange"
-            background
           />
         </div>
 
-        <!-- 弹窗组件（保持调用） -->
         <CombinedInfoDialog
           :show="showCombinedDialog"
           :combinedForm="combinedForm"
@@ -145,15 +135,16 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick,watch  } from 'vue';
+import { ref, reactive, computed, onMounted, nextTick, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import nav2 from '@/components/nav2.vue';
 import CombinedInfoDialog from './CombinedInfoDialog.vue';
 import DetailInfoDialog from './DetailInfoDialog.vue';
 import DOMPurify from 'dompurify';
 import { ElMessage } from 'element-plus';
+import { Search, View } from '@element-plus/icons-vue';
 
-// API - 保留你现有的命名空间/导出
+// API 导入
 import {
   illnessPage,
   illnessKindPage,
@@ -164,7 +155,6 @@ import {
   pageviewAdd
 } from '@/api/admin/FindIllness';
 
-// router
 const router = useRouter();
 
 // 数据源
@@ -178,7 +168,6 @@ const medicinePageData = ref([]);
 const searchQuery = ref('');
 let searchTimer = null;
 const selectedKindId = ref(null);
-const hoverCard = ref(null);
 const pageSize = ref(10);
 const currentPage = ref(1);
 const showCombinedDialog = ref(false);
@@ -187,14 +176,9 @@ const showDetailDialog = ref(false);
 const detailForm = ref({});
 const totalCount = ref(null);
 
-// 用于懒加载图片
-const lazyObserver = ref(null);
-const lazyImgs = ref([]);
-
 // ---------- 初始化 API 数据 ----------
 async function loadAllData() {
   try {
-    // 并行请求主要数据，控制 pageSize 较大以便前端分页 / 搜索
     const [kRes, pRes, iRes, imRes, mRes] = await Promise.all([
       illnessKindPage({ pageNum: 1, pageSize: 200 }),
       pageviewPage({ pageNum: 1, pageSize: 1000 }),
@@ -216,32 +200,22 @@ async function loadAllData() {
     if (imRes?.code === 200) illnessMedicinePageData.value = imRes.data.data || [];
     if (mRes?.code === 200) medicinePageData.value = mRes.data.data || [];
 
-    // 合并辅助字段（kindName, pageviews）
     mergeAuxFields();
-
-    // 总数
     totalCount.value = illnesses.value.length;
   } catch (err) {
     console.error(err);
     ElMessage.error('初始化数据失败，请稍后重试');
-  } finally {
-    // 延迟挂载懒加载观察者
-    await nextTick();
-    initLazyLoad();
   }
 }
 
-// 在 mounted 时加载
 onMounted(() => {
   loadAllData();
 });
 
-// ---------- 辅助：合并类别名和浏览量到疾病列表（不改变原结构） ----------
 function mergeAuxFields() {
   const kindMap = new Map((illnessKindData.value || []).map(k => [k.id, k]));
   const viewMap = new Map();
   (pageviewPageData.value || []).forEach(v => {
-    // 累加相同 illnessId 的浏览量（兼容历史结构）
     viewMap.set(v.illnessId, (viewMap.get(v.illnessId) || 0) + (v.pageviews || 0));
   });
 
@@ -250,7 +224,6 @@ function mergeAuxFields() {
     return {
       ...it,
       kindName: kind.name || '',
-      kindInfo: kind.info || '',
       pageviews: viewMap.get(it.id) || it.pageviews || 0
     };
   });
@@ -266,23 +239,12 @@ const filteredItems = computed(() => {
   }
 
   if (q) {
-    // 以病名、症状、分类名和对应药物名做模糊匹配
     list = list.filter(i => {
       const name = (i.illnessName || '').toLowerCase();
       const symptom = (stripText(i.illnessSymptom) || '').toLowerCase();
-      const reason = (stripText(i.includeReason) || '').toLowerCase();
       const kindName = (i.kindName || getCategoryNameById(i.kindId) || '').toLowerCase();
-
-      // 药物名集合
       const meds = getMedicinesByIllnessId(i.id).map(m => (m.name || '').toLowerCase()).join(' ');
-
-      return (
-        name.includes(q) ||
-        symptom.includes(q) ||
-        reason.includes(q) ||
-        kindName.includes(q) ||
-        meds.includes(q)
-      );
+      return name.includes(q) || symptom.includes(q) || kindName.includes(q) || meds.includes(q);
     });
   }
   return list;
@@ -294,29 +256,20 @@ const displayedItems = computed(() => {
   return filteredItems.value.slice(start, end);
 });
 
-// ---------- 分页处理 ----------
 function handlePageChange(page) {
   currentPage.value = page;
-  // 视图变换后让卡片网格滚回顶部（提升 UX）
-  const node = document.querySelector('.card-grid');
-  if (node) node.scrollIntoView({ behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function handleSizeChange(size) {
   pageSize.value = size;
   currentPage.value = 1;
 }
 
-
-
-// 分类切换
 function filterByKind(kindId) {
-  selectedKindId.value = kindId
-  currentPage.value = 1
+  selectedKindId.value = kindId;
+  currentPage.value = 1;
 }
 
-
-
-// ---------- 搜索节流 ----------
 function handleSearchInput() {
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
@@ -328,44 +281,27 @@ function handleClear() {
   currentPage.value = 1;
 }
 
-// ---------- 视图 / 文本处理 ----------
+// ---------- 辅助函数 ----------
 function stripText(html) {
   if (!html) return '';
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(DOMPurify.sanitize(html), 'text/html');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
   return doc.body.textContent || '';
 }
 function shortHtml(html, maxLength = 80) {
   const text = stripText(html);
   if (!text) return '';
-  const trimmed = text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
-  // 用 <span> 包裹，保持安全
-  return `<span>${escapeHtml(trimmed)}</span>`;
-}
-function escapeHtml(s) {
-  return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
 }
 function formatDate(dt) {
   if (!dt) return '';
-  try {
-    const d = new Date(dt);
-    if (isNaN(d)) return dt;
-    return d.toLocaleDateString();
-  } catch {
-    return dt;
-  }
+  return dt.split(' ')[0].replace(/-/g, '/');
 }
 
-
-
-// ---------- 分类 / 药物相关 ----------
-// 根据 kindId 查找名字（后备）
 function getCategoryNameById(kindId) {
   const k = illnessKindData.value.find(x => x.id === kindId);
   return k ? k.name : '未知种类';
 }
 
-// 支持通过 illnessMedicinePage 与 medicinePage 关联
 function getMedicinesByIllnessId(illnessId) {
   if (!illnessMedicinePageData.value || !medicinePageData.value) return [];
   const rels = illnessMedicinePageData.value.filter(r => r.illnessId === illnessId);
@@ -375,381 +311,336 @@ function getMedicinesByIllnessId(illnessId) {
   });
 }
 
-// ---------- 查看综合信息（保留原逻辑） ----------
-function handleViewCombinedInfo(illnessId, medicineId) {
-  const illness = illnesses.value.find(i => i.id === illnessId);
-  const medicine = medicinePageData.value.find(m => m.id === medicineId);
-  if (!illness || !medicine) {
-    ElMessage.error('获取综合信息失败');
-    return;
-  }
-  combinedForm.value = {
-    illnessName: illness.illnessName,
-    illnessSymptom: illness.illnessSymptom,
-    specialSymptom: illness.specialSymptom,
-    medicineName: medicine.medicineName || medicine.name,
-    keyword: medicine.keyword,
-    medicineEffect: medicine.medicineEffect,
-    medicineBrand: medicine.medicineBrand,
-    usAge: medicine.usAge,
-    taboo: medicine.taboo,
-    interaction: medicine.interaction,
-    medicinePrice: medicine.medicinePrice
-  };
-  showCombinedDialog.value = true;
-}
-
-// ---------- 跳转详情并增加浏览量（使用 pageviewAdd，失败不阻塞跳转） ----------
 async function gotoDetail(item) {
   try {
-    // 1) 尝试调用 pageviewAdd（后端可能处理为新增或累加）
     await pageviewAdd({
       illnessId: item.id,
       pageviews: (item.pageviews || 0) + 1
     });
-    // 本地同步显示
-    const idx = illnesses.value.findIndex(x => x.id === item.id);
-    if (idx !== -1) illnesses.value[idx].pageviews = (illnesses.value[idx].pageviews || 0) + 1;
   } catch (e) {
-    // 若失败，仅在本地加 1（不阻塞）
-    console.warn('pageviewAdd failed', e);
-    const idx = illnesses.value.findIndex(x => x.id === item.id);
-    if (idx !== -1) illnesses.value[idx].pageviews = (illnesses.value[idx].pageviews || 0) + 1;
+    console.warn('pageview update failed', e);
   } finally {
-    // 跳转到约定的路径： /illnessDetail?id=xxx
-    router.push({ path: '/illnessDetail', query: { id: String(item.id) } });
+    // 默认打开详情弹窗
+    handleViewIllnessInfo(item.id);
   }
 }
 
-// ---------- 详情弹窗（备用，保持和原逻辑） ----------
 async function handleViewIllnessInfo(illnessId) {
-  try {
-    const res = await getillnessInfo(illnessId);
-    if (res?.code === 200) {
-      detailForm.value = {
-        ...res.data,
-        includeReason: DOMPurify.sanitize(res.data.includeReason || ''),
-        illnessSymptom: DOMPurify.sanitize(res.data.illnessSymptom || ''),
-        specialSymptom: DOMPurify.sanitize(res.data.specialSymptom || '')
-      };
-      showDetailDialog.value = true;
-    } else {
-      ElMessage.error(res.message || '获取详情失败');
-    }
-  } catch (err) {
-    console.error(err);
-    ElMessage.error('获取详情失败');
+  const item = illnesses.value.find(i => i.id === illnessId);
+  if (item) {
+     detailForm.value = { ...item };
+     showDetailDialog.value = true;
   }
 }
 
-// ---------- 图片：稳定映射到你的五张图片 + 懒加载 ----------
-const pigImages = [
-  new URL('@/assets/images/illnessImg/pig1.jpg', import.meta.url).href,
-  new URL('@/assets/images/illnessImg/pig2.jpg', import.meta.url).href,
-  new URL('@/assets/images/illnessImg/pig3.jpg', import.meta.url).href,
-  new URL('@/assets/images/illnessImg/pig4.jpg', import.meta.url).href,
-  new URL('@/assets/images/illnessImg/pig5.jpg', import.meta.url).href
+function handleViewCombinedInfo(illnessId, medicineId) {
+  const illness = illnesses.value.find(i => i.id === illnessId);
+  const medicine = medicinePageData.value.find(m => m.id === medicineId);
+  if (illness && medicine) {
+    combinedForm.value = { ...medicine, illnessName: illness.illnessName, illnessSymptom: illness.illnessSymptom };
+    showCombinedDialog.value = true;
+  }
+}
+
+// ---------- 图片资源 (猫咪) ----------
+const catImages = [
+  'https://cdn-icons-png.flaticon.com/512/3069/3069172.png',
+  'https://cdn-icons-png.flaticon.com/512/3069/3069188.png',
+  'https://cdn-icons-png.flaticon.com/512/3069/3069224.png',
+  'https://cdn-icons-png.flaticon.com/512/3069/3069205.png',
+  'https://cdn-icons-png.flaticon.com/512/3069/3069201.png'
 ];
 
-
 function getStableImage(id) {
-  // 保证 id 可用
   const s = String(id || '');
   let hash = 0;
   for (let i = 0; i < s.length; i++) hash += s.charCodeAt(i);
-  return pigImages[hash % pigImages.length];
-}
-
-// 初始化懒加载观察者
-function initLazyLoad() {
-  // 兼容性判断
-  if (!('IntersectionObserver' in window)) {
-    // 直接把所有 data-src 赋予 src
-    document.querySelectorAll('img[data-src]').forEach(img => {
-      img.setAttribute('src', img.getAttribute('data-src'));
-    });
-    return;
-  }
-
-  lazyObserver.value = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const img = entry.target;
-        const src = img.getAttribute('data-src');
-        if (src) {
-          img.src = src;
-          img.removeAttribute('data-src');
-        }
-        lazyObserver.value.unobserve(img);
-      }
-    });
-  }, { rootMargin: '150px 0px' });
-
-  // 遍历当前已渲染的图片节点
-  document.querySelectorAll('img[data-src]').forEach(img => {
-    lazyObserver.value.observe(img);
-  });
-}
-
-// 在每次 displayedItems 更新后，尝试重新挂载懒加载
-// 使用简单 watcher via nextTick (手动)
-watch(() => displayedItems.value, async () => {
-  await nextTick();
-  initLazyLoad();
-});
-
-// ---------- 实用：截断纯文本（保留HTML安全） ----------
-function escapeHtmlText(s) {
-  return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return catImages[hash % catImages.length];
 }
 </script>
 
 <style scoped>
-/* Container */
-.nav2{
-  height: 60px;
-}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+/* 全局容器：暖米色背景 */
 .find-illness-root {
-  background: #f5f7fa;
-  min-height: calc(100vh - 60px);
+  background: #FFF8F0;
+  min-height: 100vh;
+  font-family: 'Nunito', sans-serif;
+  /* 核心修复：增加顶部 padding，防止被 fixed 导航栏遮挡 */
+  padding-top: 80px;
 }
 
-/* layout */
+.nav2-wrapper {
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  position: relative;
+  z-index: 90;
+}
+
 .container {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 20px;
   max-width: 1200px;
   margin: 0 auto;
+  padding: 30px 20px;
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
 }
 
-/* fixed sidebar (left) */
-.fixed-sidebar {
-  position: fixed;
-  left: 20px;
-  top: 80px;
-  bottom: 20px;
+/* 侧边栏 */
+.sidebar-card {
   width: 240px;
   background: #fff;
-  border-radius: 12px;
-  padding: 10px;
-  box-shadow: 0 8px 24px rgba(14, 30, 37, 0.06);
-  overflow-y: auto;
-  z-index: 50;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 5px 15px rgba(141, 110, 99, 0.05);
+  flex-shrink: 0;
+  position: sticky;
+  top: 90px; /* 侧边栏吸顶位置 */
+}
+.sidebar-header {
+  padding: 10px 10px 20px 10px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #3E2723;
+  text-align: center;
+  border-bottom: 1px dashed #eee;
+  margin-bottom: 15px;
 }
 .type-list {
   list-style: none;
-  padding: 8px;
+  padding: 0;
   margin: 0;
 }
 .type-list li {
-  padding: 10px 12px;
+  padding: 12px 15px;
   margin-bottom: 8px;
-  border-radius: 8px;
+  border-radius: 50px;
+  color: #795548;
   cursor: pointer;
-  transition: all .2s;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  font-size: 15px;
   text-align: center;
-  color: #444;
 }
 .type-list li:hover {
-  transform: translateX(6px);
-  background: #f0f7ff;
+  background-color: #FFF3E0;
+  color: #D84315;
 }
 .type-list li.active {
-  background: linear-gradient(90deg,#e6f0ff,#f3fbff);
-  color: #16a34a;
-  font-weight: 600;
-  box-shadow: 0 6px 18px rgba(64,158,255,0.12);
-  border-radius: 50px;
+  background-color: #FFCCBC;
+  color: #BF360C;
+  box-shadow: 0 4px 10px rgba(255, 112, 67, 0.2);
 }
 
-/* content area */
+/* 内容区 */
 .content-area {
-  margin-left: 280px; /* accommodate fixed sidebar */
-  width: calc(100% - 280px);
-  padding-bottom: 40px;
+  flex: 1;
 }
 
-/* top controls */
+/* 顶部搜索 */
 .top-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  margin-bottom: 14px;
-}
-.search-input {
-  flex: 1;
-}
-.spacer {
-  width: 8px;
-}
-.stats {
-  color: #778;
-  font-size: 14px;
-}
-
-/* card grid */
-.card-grid {
-  margin-top: 6px;
-}
-.card-grid-inner {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(720px, 1fr));
-  gap: 18px;
-}
-
-/* wrapper + card */
-.card-wrapper {
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.custom-card {
-  background: #fff;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 8px 28px rgba(14, 30, 37, 0.05);
-  padding: 0;
-}
-.card-body {
-  display: flex;
-  gap: 18px;
-  align-items: stretch;
-  cursor: pointer;
-  padding: 14px;
-}
-
-/* left image */
-.card-left {
-  flex: 0 0 200px;
-  width: 200px;
-  height: 140px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: linear-gradient(180deg,#fafafa,#f3f5f7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.illness-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform .35s ease;
-}
-.card-wrapper:hover .illness-img {
-  transform: scale(1.03);
-}
-
-/* right info */
-.card-right {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 25px;
+  background: #fff;
+  padding: 15px 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(141, 110, 99, 0.05);
+  /* 确保搜索栏在图层上方 */
+  position: relative;
+  z-index: 2;
 }
-.card-title {
-  font-size: 18px;
-  margin: 0;
-  color: #222;
-  font-weight: 700;
+.search-box {
+  flex: 1;
+  max-width: 500px;
 }
-.card-views {
-  color: #888;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+:deep(.custom-search-input .el-input__wrapper) {
+  border-radius: 20px;
+  background-color: #FAFAFA;
+  box-shadow: none;
+  border: 1px solid #EEE;
+}
+:deep(.custom-search-input .el-input__wrapper.is-focus) {
+  border-color: #FFAB91;
+  background-color: #fff;
+  box-shadow: 0 0 0 1px #FFAB91 inset;
+}
+.stats {
+  color: #A1887F;
+  font-size: 14px;
 }
 
-/* meta row */
-.card-meta {
-  color: #889;
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-/* descriptions */
-.card-descs {
+/* 列表样式 */
+.card-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 20px;
+}
+.illness-card {
+  display: flex;
+  background: #fff;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(141, 110, 99, 0.06);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.illness-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(141, 110, 99, 0.12);
+  border-color: #FFE0B2;
+}
+
+/* 图片 */
+.card-img-box {
+  width: 150px;
+  height: 150px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFF8E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 25px;
+  flex-shrink: 0;
+}
+.illness-img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  transition: transform 0.5s ease;
+}
+.illness-card:hover .illness-img {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* 信息区 */
+.card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.illness-name {
+  font-size: 20px;
+  color: #3E2723;
+  margin: 0;
+  font-weight: 700;
+}
+.eng-name {
+  font-size: 16px;
+  color: #8D6E63;
+  margin-left: 8px;
+  font-weight: 500;
+}
+.view-count {
+  font-size: 12px;
+  color: #BCAAA4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.info-meta {
+  font-size: 13px;
+  color: #BCAAA4;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 15px;
+}
+.info-body {
+  flex: 1;
 }
 .desc-row {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.6;
   display: flex;
-  gap: 12px;
   align-items: flex-start;
 }
 .label {
-  min-width: 90px;
-  color: #7a7a7a;
+  color: #8D6E63;
   font-weight: 600;
+  min-width: 70px;
+  flex-shrink: 0;
 }
-.value {
-  color: #444;
-  font-size: 14px;
-  line-height: 1.6;
-  max-height: 3.6em;
-  overflow: hidden;
+.text-content {
+  color: #5D4037;
 }
 
-/* medicines */
-.medicine-list .medicine-link {
-  color: #409eff;
-  cursor: pointer;
-  margin-right: 6px;
+/* 药物标签 */
+.medicine-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.medicine-list .medicine-link:hover {
+.medicine-item {
+  background: #F0F9EB;
+  color: #67C23A;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.medicine-item:hover {
+  background: #E1F3D8;
   text-decoration: underline;
 }
 
-/* actions */
-.card-actions {
-  margin-top: 8px;
+/* 按钮 */
+.card-footer {
+  margin-top: 10px;
   display: flex;
-  gap: 8px;
-  align-items: center;
+  justify-content: flex-start;
 }
-.el-button {
+.custom-btn {
+  background-color: #FFF3E0;
+  color: #D84315;
+  border: 1px solid #FFE0B2;
+  padding: 6px 16px;
   border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.custom-btn:hover {
+  background-color: #FFCCBC;
+  color: #BF360C;
+  border-color: #FFAB91;
 }
 
-/* pagination */
+/* 分页 */
 .pagination-container {
-  margin-top: 26px;
+  margin-top: 30px;
   display: flex;
   justify-content: center;
 }
-
-/* responsiveness */
-@media (max-width: 1100px) {
-  .card-grid-inner {
-    grid-template-columns: 1fr;
-  }
-  .content-area {
-    margin-left: 20px;
-    width: calc(100% - 40px);
-  }
-  .fixed-sidebar {
-    display: none;
-  }
+:deep(.el-pagination.is-background .el-pager li:not(.is-disabled).is-active) {
+  background-color: #FFCCBC !important;
+  color: #BF360C;
+}
+:deep(.el-pagination.is-background .el-pager li:hover) {
+  color: #D84315;
 }
 
-/* small screens */
-@media (max-width: 720px) {
-  .card-body {
-    flex-direction: column;
-    gap: 12px;
-  }
-  .card-left {
-    width: 100%;
-    height: 180px;
-  }
+/* 列表动画 */
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.5s ease;
+}
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
 </style>

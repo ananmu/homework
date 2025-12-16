@@ -1,39 +1,45 @@
 <template>
-  <van-dialog
-    v-model:show="showDialog"
-    width="95%"
+  <el-dialog
+    v-model="showDialog"
+    width="60%"
     class="detail-dialog"
-    :show-cancel-button="false"
-    :show-confirm-button="false"
-    close-on-click-overlay
+    :show-close="false"
+    append-to-body
   >
-    <!-- 自定义标题栏 -->
-    <template #title>
-      <div class="dialog-title">
-        <h1 class="title-main">{{ detailForm.illnessName }}</h1>
-        <p class="title-time">{{ formatTime(detailForm.createTime) }}</p>
-        <van-icon name="cross" class="dialog-close" @click="closeDialog" />
+    <template #header>
+      <div class="custom-header">
+        <div class="header-main">
+          <span class="illness-title">{{ detailForm.illnessName }}</span>
+          <span class="create-time">{{ formatTime(detailForm.createTime) }}</span>
+        </div>
+        <el-button circle size="small" @click="closeDialog" class="close-icon-btn">
+          <el-icon><Close /></el-icon>
+        </el-button>
       </div>
     </template>
-    <!-- 详细内容 -->
+
     <div class="detail-content">
-      <!-- 诱发因素 -->
-      <h5 class="subtitle">诱发因素</h5>
-      <div v-html="detailForm.includeReason" class="detail-body"></div>
-      
-      <!-- 疾病症状 -->
-      <h5 class="subtitle">疾病症状</h5>
-      <div v-html="detailForm.illnessSymptom" class="detail-body"></div>
-      
-      <!-- 特殊症状 -->
-      <h5 class="subtitle">特殊症状</h5>
-      <div v-html="detailForm.specialSymptom" class="detail-body"></div>
+      <div class="section-block">
+        <h5 class="subtitle">诱发因素</h5>
+        <div v-html="detailForm.includeReason" class="detail-body"></div>
+      </div>
+
+      <div class="section-block">
+        <h5 class="subtitle">疾病症状</h5>
+        <div v-html="detailForm.illnessSymptom" class="detail-body"></div>
+      </div>
+
+      <div class="section-block">
+        <h5 class="subtitle">特殊症状</h5>
+        <div v-html="detailForm.specialSymptom" class="detail-body"></div>
+      </div>
     </div>
-  </van-dialog>
+  </el-dialog>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue';
+import { Close } from '@element-plus/icons-vue';
 
 const props = defineProps({
   show: {
@@ -47,7 +53,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:show']);
-
 const showDialog = ref(props.show);
 
 watch(() => props.show, (newValue) => {
@@ -64,106 +69,90 @@ const closeDialog = () => {
 
 // 格式化时间
 const formatTime = (timeStr) => {
-  return timeStr.replace(' ', '   ');
+  if(!timeStr) return '';
+  return timeStr.split(' ')[0];
 };
 </script>
 
 <style scoped>
-.detail-dialog .van-dialog__body {
+/* 深度选择器覆盖 Dialog 样式 */
+:deep(.el-dialog__header) {
+  padding: 0;
+  margin: 0;
+}
+:deep(.el-dialog__body) {
   padding: 0;
 }
 
-.dialog-title {
+.custom-header {
+  background-color: #FFF3E0;
+  padding: 20px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #FFE0B2;
+}
+
+.header-main {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 15px;
-  background-color: #f5f7fa;
-  position: relative;
 }
 
-.dialog-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  font-size: 20px;
-  cursor: pointer;
-  color: #606266;
+.illness-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #3E2723;
+}
+.create-time {
+  font-size: 13px;
+  color: #8D6E63;
+  margin-top: 5px;
 }
 
-.title-main {
-  font-size: 22px;
-  font-weight: bold;
-  margin: 0;
-  text-align: center;
+.close-icon-btn {
+  background: transparent;
+  border: 1px solid #D7CCC8;
+  color: #5D4037;
 }
-
-.title-time {
-  font-size: 14px;
-  color: #999;
-  margin: 5px 0 0;
-  text-align: right;
-  width: 100%;
+.close-icon-btn:hover {
+  background: #FFCCBC;
+  color: #BF360C;
+  border-color: #FFAB91;
 }
 
 .detail-content {
-  padding: 20px;
+  padding: 30px;
+  max-height: 70vh;
   overflow-y: auto;
-  max-height: 80vh;
+  background-color: #FAFAFA;
+}
+
+.section-block {
+  margin-bottom: 25px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+  border: 1px solid #F5F5F5;
 }
 
 .subtitle {
   font-size: 18px;
-  font-weight: bold;
-  margin: 20px 0 10px;
-  text-align: center;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #eee;
+  font-weight: 700;
+  color: #5D4037;
+  margin: 0 0 15px 0;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #FFE0B2;
 }
 
 .detail-body {
-  margin-top: 10px;
+  color: #4E342E;
   line-height: 1.8;
-  overflow-x: auto;
+  font-size: 15px;
 }
 
-.detail-body h5, 
-.detail-body h4, 
-.detail-body h5 {
-  margin: 15px 0;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #eee;
-}
-
-.detail-body ul,
-.detail-body ol {
-  padding-left: 20px;
-  margin: 10px 0;
-}
-
-.detail-body li {
-  margin-bottom: 8px;
-}
-
-.detail-body p {
-  margin: 8px 0;
-  text-align: center;
-}
-
-.detail-body table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 15px 0;
-}
-
-.detail-body th,
-.detail-body td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
-
-.detail-body th {
-  background-color: #f5f7fa;
+/* 适配 v-html 内部样式 */
+:deep(.detail-body p) {
+  margin-bottom: 10px;
 }
 </style>

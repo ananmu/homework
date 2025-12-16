@@ -1,12 +1,10 @@
 <template>
   <div class="main-nav" ref="navBarRef">
-    <!-- Logo区域 -->
     <div class="logo-box">
-      <i class="fas fa-piggy-bank fa-2x logo-icon"></i>
-      <span class="logo-text">Smart Pig</span>
+      <img src="@/assets/images/cat/logo_head.jpg" class="logo-img" alt="Meow Logo" />
+      <span class="logo-text">Meow Medical</span>
     </div>
 
-    <!-- 导航项 -->
     <ul class="nav-list">
       <li
         v-for="(item, index) in navItems"
@@ -18,22 +16,21 @@
       </li>
     </ul>
 
-    <!-- 登录状态 -->
     <div v-if="userStore.isLoggedIn" class="user-section">
       <el-dropdown trigger="click" @command="handleCommand">
         <span class="el-dropdown-link">
-          <span class="user-name">欢迎你：{{ userStore.userInfo.userName || userStore.userInfo.userAccount }}</span>
+          <span class="user-name">猫猫家长：{{ userStore.userInfo.userName || userStore.userInfo.userAccount }}</span>
           <img
-            v-if="userStore.userInfo.imgPath"
-            :src="userStore.userInfo.imgPath"
-            class="user-avatar"
-            alt="User Avatar"
+              v-if="userStore.userInfo.imgPath"
+              :src="userStore.userInfo.imgPath"
+              class="user-avatar"
+              alt="User Avatar"
           />
-          <i v-else class="fas fa-user-circle default-avatar"></i>
+          <el-icon v-else class="default-avatar"><UserFilled/></el-icon>
         </span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="myInfo">用户中心</el-dropdown-item>
+            <el-dropdown-item command="myInfo">个人中心</el-dropdown-item>
             <el-dropdown-item command="changePassword">修改密码</el-dropdown-item>
             <el-dropdown-item command="logout">退出登录</el-dropdown-item>
           </el-dropdown-menu>
@@ -42,26 +39,28 @@
     </div>
 
     <div v-else class="auth-section">
-      <el-button type="success" @click="handleLogin">登录</el-button>
-      <router-link to="/register">
-        <el-button type="success" plain>注册</el-button>
+      <el-button color="#8D6E63" plain @click="handleLogin">登录</el-button>
+      <router-link to="/register" style="margin-left: 10px;">
+        <el-button color="#8D6E63">注册</el-button>
       </router-link>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { useUserStore } from '@/stores/user'
-import { ElMessageBox, ElMessage } from 'element-plus'
-import { logout } from '@/api/admin/user'
+import {ref, watch, onMounted, onUnmounted} from 'vue'
+import {useRouter, useRoute} from 'vue-router'
+import {useUserStore} from '@/stores/user'
+import {ElMessageBox, ElMessage} from 'element-plus'
+import {UserFilled} from '@element-plus/icons-vue' // 引入默认头像图标
+import {logout} from '@/api/admin/user'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
-const navItems = ['首页', '新闻资讯', '猪病百科', '猪猪药品', '智能兽医', '猪猪文章', '搜索']
+// 修改为猫咪相关的导航菜单
+const navItems = ['首页', '喵闻资讯', '猫病百科', '猫咪药品', '智能喵医', '养猫文章', '搜索']
 const navRoutes = ['/home', '/news', '/findIllness', '/findMedicines', '/doctor', '/article', '/serachBottom']
 const activeIndex = ref(0)
 const navBarRef = ref(null)
@@ -105,94 +104,119 @@ const handleLogin = () => router.push('/login')
 
 const handleScroll = () => {
   if (!navBarRef.value) return
+  // 滚动时的阴影效果
   navBarRef.value.classList.toggle('with-shadow', window.scrollY > 10)
 }
 </script>
 
 <style scoped>
+/* 字体引入 (可选) */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
 .main-nav {
   position: fixed;
   top: 0;
   left: 0;
-  height: 75px;
+  height: 70px; /* 稍微调低一点高度使其更精致 */
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(200, 200, 200, 0.2);
+  /* 核心修改：改为暖米色背景 */
+  background: #FFF3E0;
+  /* 稍微加一点模糊和透明度，让它看起来更柔和 */
+  backdrop-filter: blur(10px);
+  /* 底部边框改为极淡的棕色 */
+  border-bottom: 1px solid rgba(141, 110, 99, 0.1);
   transition: all 0.3s ease;
   z-index: 999;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
+
 .with-shadow {
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px rgba(141, 110, 99, 0.15);
 }
 
 /* logo */
 .logo-box {
   display: flex;
   align-items: center;
-  padding-left: 25px;
+  padding-left: 40px; /* 增加左侧间距 */
 }
-.logo-icon {
-  color: #12b48b;
+
+.logo-img {
+  width: 40px; /* 根据实际图片调整大小 */
+  height: 40px;
+  object-fit: contain;
+  margin-right: 12px;
 }
+
 .logo-text {
-  font-size: 22px;
-  font-weight: 600;
-  margin-left: 10px;
-  color: #12b48b;
+  font-family: 'Nunito', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  /* 核心修改：Logo文字改为深棕色 */
+  color: #3E2723;
+  letter-spacing: 0.5px;
 }
 
 /* 导航栏 */
 .nav-list {
   display: flex;
   list-style: none;
-  gap: 25px;
+  gap: 35px; /* 增加间距 */
+  margin: 0;
+  padding: 0;
 }
+
 .nav-list li {
   position: relative;
   cursor: pointer;
-  transition: all 0.3s ease;
+  padding: 5px 0;
 }
+
 .nav-list li a {
   text-decoration: none;
-  color: #333;
-  font-weight: 500;
+  /* 核心修改：导航文字改为深灰色/棕色 */
+  color: #5D4037;
+  font-weight: 600;
   font-size: 16px;
-  padding: 4px 0;
   transition: color 0.3s ease;
 }
 
 /* hover 效果 */
 .nav-list li:hover a {
-  color: #12b48b;
+  /* 悬停改为焦糖色 */
+  color: #D84315;
 }
 
-/* 下划线动画 */
+/* 下划线动画 - 调整为短横线风格 */
 .nav-list li::after {
   content: '';
   position: absolute;
-  bottom: -5px;
+  bottom: 0px;
   left: 50%;
   width: 0;
-  height: 2px;
-  background: #12b48b;
+  height: 3px;
+  /* 下划线改为焦糖色 */
+  background: #D84315;
+  border-radius: 2px;
   transform: translateX(-50%);
   transition: width 0.3s ease;
 }
+
 .nav-list li:hover::after {
-  width: 60%;
+  width: 20px; /* 悬停时显示一个小短线，不要太长 */
 }
 
 /* ✅ 激活状态高亮 */
 .nav-list li.active a {
-  color: #12b48b;
-  font-weight: 600;
+  color: #BF360C; /* 激活态颜色更深 */
+  font-weight: 700;
 }
+
 .nav-list li.active::after {
-  width: 60%;
+  width: 25px; /* 激活态显示短线 */
 }
 
 /* 用户区 */
@@ -200,29 +224,38 @@ const handleScroll = () => {
 .auth-section {
   display: flex;
   align-items: center;
-  padding-right: 25px;
-  align-items: center;
+  padding-right: 40px;
 }
+
 .user-name {
-  margin-right: 10px;
-  color: #333;
+  margin-right: 12px;
+  color: #4E342E; /* 用户名颜色 */
+  font-size: 14px;
+  font-weight: 600;
 }
+
 ::v-deep(.el-dropdown-link) {
   display: flex;
   align-items: center;
+  cursor: pointer;
+  outline: none;
 }
+
 .user-avatar {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
+  border: 2px solid #fff; /* 加一个白色边框 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: 0.3s;
 }
+
 .user-avatar:hover {
-  transform: scale(1.1);
-  box-shadow: 0 0 12px rgba(18, 180, 139, 0.6);
+  transform: scale(1.05);
 }
+
 .default-avatar {
-  font-size: 34px;
-  color: #12b48b;
+  font-size: 32px;
+  color: #A1887F; /* 默认头像改为浅棕色 */
 }
 </style>

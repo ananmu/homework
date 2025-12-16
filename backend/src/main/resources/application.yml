@@ -53,6 +53,7 @@ spring:
         max-idle: 10
         max-wait: -1ms
         min-idle: 0
+      password: 688333Xdp
 
   servlet:
     multipart:
