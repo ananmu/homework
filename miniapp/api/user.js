@@ -37,3 +37,7 @@ export function checkLogin() {
 export function getUserInfo(id) {
   return request.get(`/user/getInfo?id=${id}`);
 }
+// 获取用户话题分析数据
+export function getTopicAnalysis(userId) {
+  return request.get(`/api/topic-analysis/user/${userId}`);
+}

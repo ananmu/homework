@@ -17,7 +17,6 @@
               @error="handleAvatarError"
             ></image>
           </view>
-          
           <view class="name-box">
             <view class="name-row">
               <text class="name">{{ userInfo.user_name || '铲屎官' }}</text>
@@ -32,31 +31,56 @@
         </view>
       </view>
 
-      <view class="menu-group">
-        <view class="group-title">我的档案</view>
-        
-        <view class="menu-item">
-          <view class="icon-box green"><uni-icons type="phone" size="20" color="#84fab0"></uni-icons></view>
-          <text class="label">手机号</text>
-          <text class="value">{{ userInfo.user_tel ? formatTel(userInfo.user_tel) : '未绑定' }}</text>
+      <view class="chart-section" v-if="chartData">
+        <view class="section-header">
+          <view class="title-row">
+            <uni-icons type="fire-filled" size="20" color="#ff9a9e"></uni-icons>
+            <text class="title">我的关注点分析</text>
+          </view>
+          <text class="subtitle">基于 {{ chartData.totalConversations }} 次咨询分析</text>
         </view>
 
+        <view class="chart-content">
+          <view class="donut-chart" :style="donutStyle">
+            <view class="center-hole"></view>
+          </view>
+
+          <view class="legend-list">
+            <view class="legend-item" v-for="(item, index) in chartData.topics" :key="index">
+              <view class="dot" :style="{ backgroundColor: item.color }"></view>
+              <text class="name">{{ item.topic }}</text>
+              <text class="percent">{{ item.percentage }}%</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="ai-summary">
+          <text class="label">AI 喵医生总结：</text>
+          <text class="content">{{ chartData.summary }}</text>
+        </view>
+      </view>
+
+      <view class="menu-group">
+        <view class="group-title">我的档案</view>
         <view class="menu-item">
           <view class="icon-box pink"><uni-icons type="person" size="20" color="#ff9a9e"></uni-icons></view>
           <text class="label">昵称</text>
           <text class="value">{{ userInfo.user_name || '未设置' }}</text>
         </view>
-        
         <view class="menu-item">
           <view class="icon-box blue"><uni-icons type="calendar" size="20" color="#a18cd1"></uni-icons></view>
           <text class="label">年龄</text>
           <text class="value">{{ userInfo.user_age ? userInfo.user_age + '岁' : '保密' }}</text>
         </view>
-        
         <view class="menu-item">
-          <view class="icon-box orange"><uni-icons type="email" size="20" color="#fbc2eb"></uni-icons></view>
+          <view class="icon-box green"><uni-icons type="email" size="20" color="#84fab0"></uni-icons></view>
           <text class="label">邮箱</text>
           <text class="value">{{ userInfo.user_email || '未绑定' }}</text>
+        </view>
+        <view class="menu-item">
+          <view class="icon-box orange"><uni-icons type="phone" size="20" color="#fbc2eb"></uni-icons></view>
+          <text class="label">手机号</text>
+          <text class="value">{{ userInfo.user_tel ? formatTel(userInfo.user_tel) : '未绑定' }}</text>
         </view>
       </view>
 
@@ -73,31 +97,29 @@
       </view>
       
       <view class="safe-area-bottom"></view>
-
       <TabBar />
       </view>
   </scroll-view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { ref, computed } from 'vue'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import TabBar from '@/components/TabBar.vue'
+import { getTopicAnalysis } from '@/api/user.js' // 记得引入接口
 
-// 默认头像
 const defaultAvatar = 'https://img.freepik.com/free-vector/cute-cat-illustration-gradient_23-2150247656.jpg' 
 
-// 用户数据
-const userInfo = ref({
-  user_name: '',
-  user_age: '',
-  user_sex: '',
-  user_email: '',
-  user_tel: '',
-  img_path: ''
+const userInfo = ref({})
+const chartData = ref(null) // 存储图表数据
+
+onShow(() => {
+  // 每次显示页面时重新加载，保证数据最新
+  loadUserInfo()
+  loadChartData()
 })
 
-onLoad(() => {
+const loadUserInfo = () => {
   userInfo.value = {
     user_name: uni.getStorageSync('userName'),
     user_age: uni.getStorageSync('userAge'),
@@ -106,20 +128,55 @@ onLoad(() => {
     user_tel: uni.getStorageSync('userTel'),
     img_path: uni.getStorageSync('userImgPath')
   }
+}
+
+// 加载图表数据
+const loadChartData = async () => {
+  const userId = uni.getStorageSync('userId')
+  if(!userId) return
+  
+  try {
+    const res = await getTopicAnalysis(userId)
+    if(res.code === 200 && res.data) {
+      chartData.value = res.data
+    }
+  } catch (e) {
+    console.error('获取分析数据失败', e)
+  }
+}
+
+// 计算 CSS 圆锥渐变样式
+const donutStyle = computed(() => {
+  if (!chartData.value || !chartData.value.topics) return {}
+  
+  let gradientStr = ''
+  let currentPercent = 0
+  
+  chartData.value.topics.forEach((item, index) => {
+    const start = currentPercent
+    const end = currentPercent + item.percentage
+    // 构建 css 片段： color start% end%,
+    gradientStr += `${item.color} ${start}% ${end}%,`
+    currentPercent = end
+  })
+  
+  // 去掉最后的逗号
+  gradientStr = gradientStr.slice(0, -1)
+  
+  return {
+    background: `conic-gradient(${gradientStr})`
+  }
 })
 
-// 头像加载失败兜底
 const handleAvatarError = () => {
   userInfo.value.img_path = defaultAvatar
 }
 
-// 格式化手机号
 const formatTel = (tel) => {
   if (!tel || tel.length !== 11) return tel
   return tel.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
 
-// 退出登录
 const logout = () => {
   uni.showModal({
     title: '温馨提示',
@@ -136,7 +193,6 @@ const logout = () => {
 </script>
 
 <style lang="scss" scoped>
-/* 变量定义 */
 $primary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
 $bg-color: #f7f8fc;
 $text-main: #333;
@@ -153,9 +209,8 @@ $card-radius: 30rpx;
   padding-bottom: 40rpx;
 }
 
-/* 顶部背景 */
 .header-bg {
-  height: 320rpx; /* 稍微减小高度，因为内容变少了 */
+  height: 320rpx;
   background: $primary-gradient;
   position: relative;
   overflow: hidden;
@@ -171,9 +226,8 @@ $card-radius: 30rpx;
   .c2 { width: 200rpx; height: 200rpx; bottom: 80rpx; left: -40rpx; }
 }
 
-/* 用户信息卡片 - 极简居中版 */
 .user-card {
-  margin: -140rpx 40rpx 40rpx; /* 增加左右边距，卡片显得更精致 */
+  margin: -140rpx 40rpx 30rpx;
   background: #fff;
   border-radius: $card-radius;
   padding: 50rpx 30rpx;
@@ -190,7 +244,6 @@ $card-radius: 30rpx;
   
   .avatar-box {
     margin-bottom: 24rpx;
-    
     .avatar {
       width: 150rpx;
       height: 150rpx;
@@ -203,20 +256,12 @@ $card-radius: 30rpx;
   
   .name-box {
     text-align: center;
-    
     .name-row {
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 12rpx;
-      
-      .name { 
-        font-size: 40rpx; 
-        font-weight: 800; 
-        color: $text-main; 
-        margin-right: 12rpx; 
-      }
-      
+      .name { font-size: 40rpx; font-weight: 800; color: $text-main; margin-right: 12rpx; }
       .gender-icon {
         width: 32rpx; height: 32rpx; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
@@ -224,7 +269,6 @@ $card-radius: 30rpx;
         &.female { background: #ff9a9e; }
       }
     }
-    
     .role-tag {
       display: inline-block;
       font-size: 24rpx;
@@ -232,8 +276,95 @@ $card-radius: 30rpx;
       background: #f5f5f5;
       padding: 6rpx 20rpx;
       border-radius: 30rpx;
-      letter-spacing: 2rpx;
     }
+  }
+}
+
+/* --- 新增：图表区域样式 --- */
+.chart-section {
+  margin: 0 30rpx 30rpx;
+  background: #fff;
+  border-radius: $card-radius;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.02);
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30rpx;
+    
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10rpx;
+      .title { font-size: 30rpx; font-weight: 700; color: #333; }
+    }
+    .subtitle { font-size: 22rpx; color: #bbb; }
+  }
+
+  .chart-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20rpx;
+    
+    /* 甜甜圈图表核心样式 */
+    .donut-chart {
+      width: 200rpx;
+      height: 200rpx;
+      border-radius: 50%;
+      position: relative;
+      /* 这里的 background 会由 JS 动态生成 conic-gradient */
+      
+      .center-hole {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120rpx;
+        height: 120rpx;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: inset 0 0 20rpx rgba(0,0,0,0.05);
+      }
+    }
+
+    .legend-list {
+      flex: 1;
+      padding-left: 40rpx;
+      
+      .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 14rpx;
+        &:last-child { margin-bottom: 0; }
+        
+        .dot {
+          width: 16rpx; height: 16rpx;
+          border-radius: 50%;
+          margin-right: 12rpx;
+        }
+        .name {
+          font-size: 24rpx; color: #555;
+          flex: 1;
+        }
+        .percent {
+          font-size: 24rpx; color: #333; font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .ai-summary {
+    margin-top: 30rpx;
+    background: #fdf6ec;
+    padding: 20rpx;
+    border-radius: 20rpx;
+    font-size: 24rpx;
+    line-height: 1.5;
+    
+    .label { color: #ff9a9e; font-weight: 700; }
+    .content { color: #666; }
   }
 }
 
@@ -263,7 +394,7 @@ $card-radius: 30rpx;
     
     .icon-box {
       width: 64rpx; height: 64rpx;
-      border-radius: 20rpx; /* 方圆形更现代 */
+      border-radius: 20rpx;
       display: flex; align-items: center; justify-content: center;
       margin-right: 24rpx;
       
@@ -279,7 +410,6 @@ $card-radius: 30rpx;
   }
 }
 
-/* 底部 */
 .footer {
   text-align: center;
   padding: 20rpx 0;
