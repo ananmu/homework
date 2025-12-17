@@ -97,7 +97,7 @@
       </view>
       
       <view class="safe-area-bottom"></view>
-      <TabBar />
+     
       </view>
   </scroll-view>
 </template>
