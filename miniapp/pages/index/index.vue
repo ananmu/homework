@@ -1,545 +1,446 @@
 <template>
 	<view class="layout">
-		<!-- 顶部用户信息栏 -->
+		<view class="bg-circle circle-1"></view>
+		<view class="bg-circle circle-2"></view>
+
 		<view class="user">
 			<view class="left">
-				<image :src="userImgPath" mode="aspectFill"></image>
+				<view class="avatar-box">
+					<image :src="userImgPath || '/static/images/default-avatar.png'" mode="aspectFill"></image>
+				</view>
 				<view class="text-wrap">
-					<view class="text-main">{{greeting}}，{{userName}}</view>
-					<!-- <view class="text-sub">专业猫咪健康管理助手</view> -->
+					<view class="text-main">
+						{{greeting}}，{{userName || '铲屎官'}}
+						<text class="emoji">🐾</text>
+					</view>
+					<view class="text-sub">今天也要好好照顾主子哦~</view>
 				</view>
 			</view>
-			<!-- <view class="right">
-				<view class="icon-wrap" @click="showNotice">
-					<uni-icons class="icon icon1" type="notification" size="25" color="#666"></uni-icons>
-					<view v-if="showBadge" class="badge"></view>
-				</view>
-				<view class="icon-wrap" @click="gotoSetting">
-					<uni-icons class="icon icon2" type="gear" size="25" color="#666"></uni-icons>
-				</view>
-			</view> -->
-		</view>
+			</view>
 		
-		<!-- 主滚动区域 -->
 		<scroll-view class="main-scroll" scroll-y="true" :scroll-with-animation="true">
-			<!-- 品牌介绍区域 - 优化为视觉焦点 -->
+			
 			<view class="brand-section">
 				<view class="brand-card">
 					<view class="brand-bg">
 						<view class="brand-content">
-							<view class="brand-title">猫咪健康百科问答系统</view>
-							<view class="brand-subtitle">专业的猫咪健康管理平台</view>
+							<view class="brand-header">
+								<view>
+									<view class="brand-title">猫咪健康百科</view>
+									<view class="brand-subtitle">科学养宠 · 贴心守护</view>
+								</view>
+								<view class="brand-icon">🐱</view>
+							</view>
+							
 							<view class="statistic-wrap">
 								<view class="statistic-item">
 									<view class="statistic-num">1000+</view>
-									<view class="statistic-text">疾病数</view>
+									<view class="statistic-text">常见病库</view>
 								</view>
+								<view class="line"></view>
 								<view class="statistic-item">
 									<view class="statistic-num">500+</view>
-									<view class="statistic-text">药品库</view>
+									<view class="statistic-text">药品百科</view>
 								</view>
+								<view class="line"></view>
 								<view class="statistic-item">
-									<view class="statistic-num">10000+</view>
-									<view class="statistic-text">用户</view>
+									<view class="statistic-num">1W+</view>
+									<view class="statistic-text">猫友信赖</view>
 								</view>
 							</view>
 						</view>
 					</view>
-					<!-- 装饰元素 -->
-					<view class="decoration-item deco-1"></view>
-					<view class="decoration-item deco-2"></view>
-					<view class="decoration-item deco-3"></view>
+					<view class="bubble b-1"></view>
+					<view class="bubble b-2"></view>
 				</view>
 			</view>
 			
-			<!-- 核心功能模块 - 优化为卡片式 -->
 			<view class="function-section">
 				<view class="section-header">
 					<view class="section-title-line">
-						<view class="section-dot"></view>
+						<view class="paw-icon">🐾</view>
 						<text class="section-title">核心功能</text>
 					</view>
-					<view class="section-subtitle">全面守护猫咪健康</view>
+					<view class="section-subtitle">全方位守护主子健康</view>
 				</view>
 				
 				<view class="function-grid">
-					<view class="function-card" @click="gotoDoctor">
-						<view class="card-header">
-							<view class="card-icon-wrap">
-								<image src="/static/images/item-doctor.png" mode="aspectFill"></image>
-							</view>
-							<view class="card-tag">智能</view>
+					<view class="function-card card-pink" @click="gotoDoctor">
+						<view class="card-icon-wrap icon-bg-pink">
+							<image src="/static/images/item-doctor.png" mode="aspectFill"></image>
 						</view>
-						<view class="card-content">
+						<view class="card-info">
 							<view class="card-title">AI兽医</view>
-							<view class="card-desc">智能诊断，快速准确</view>
+							<view class="card-desc">智能诊断病情</view>
 						</view>
-						<view class="card-footer">
-							<view class="card-hint">立即体验</view>
-							<uni-icons type="arrowright" size="16" color="#4A6FA5"></uni-icons>
-						</view>
+						<view class="go-btn">Go</view>
 					</view>
 					
-					<view class="function-card" @click="gotoIllness">
-						<view class="card-header">
-							<view class="card-icon-wrap">
-								<image src="/static/images/search-h.png" mode="aspectFill"></image>
-							</view>
-							<view class="card-tag">查询</view>
+					<view class="function-card card-blue" @click="gotoIllness">
+						<view class="card-icon-wrap icon-bg-blue">
+							<image src="/static/images/search-h.png" mode="aspectFill"></image>
 						</view>
-						<view class="card-content">
+						<view class="card-info">
 							<view class="card-title">疾病查询</view>
-							<view class="card-desc">疾病信息，症状诊断</view>
+							<view class="card-desc">查症状找原因</view>
 						</view>
-						<view class="card-footer">
-							<view class="card-hint">去查询</view>
-							<uni-icons type="arrowright" size="16" color="#4A6FA5"></uni-icons>
-						</view>
+						<view class="go-btn">Go</view>
 					</view>
 					
-					<view class="function-card" @click="gotoMedecine">
-						<view class="card-header">
-							<view class="card-icon-wrap">
-								<image src="/static/images/item-medicine.png" mode="aspectFill"></image>
-							</view>
-							<view class="card-tag">管理</view>
+					<view class="function-card card-green" @click="gotoMedecine">
+						<view class="card-icon-wrap icon-bg-green">
+							<image src="/static/images/item-medicine.png" mode="aspectFill"></image>
 						</view>
-						<view class="card-content">
+						<view class="card-info">
 							<view class="card-title">药品管理</view>
-							<view class="card-desc">用药指导，安全用药</view>
+							<view class="card-desc">安全用药指南</view>
 						</view>
-						<view class="card-footer">
-							<view class="card-hint">去管理</view>
-							<uni-icons type="arrowright" size="16" color="#4A6FA5"></uni-icons>
-						</view>
+						<view class="go-btn">Go</view>
 					</view>
 					
-					<view class="function-card" @click="gotoKnowledge">
-						<view class="card-header">
-							<view class="card-icon-wrap">
-								<image src="/static/images/item-book.png" mode="aspectFill"></image>
-							</view>
-							<view class="card-tag">学习</view>
+					<view class="function-card card-orange" @click="gotoKnowledge">
+						<view class="card-icon-wrap icon-bg-orange">
+							<image src="/static/images/item-book.png" mode="aspectFill"></image>
 						</view>
-						<view class="card-content">
-							<view class="card-title">知识库</view>
-							<view class="card-desc">养猫知识，最新资讯</view>
+						<view class="card-info">
+							<view class="card-title">喵星知识</view>
+							<view class="card-desc">新手养猫必读</view>
 						</view>
-						<view class="card-footer">
-							<view class="card-hint">去学习</view>
-							<uni-icons type="arrowright" size="16" color="#4A6FA5"></uni-icons>
-						</view>
+						<view class="go-btn">Go</view>
 					</view>
 				</view>
 			</view>
 			
-			<!-- 引导区域 - 代替最近活动 -->
 			<view class="guide-section">
 				<view class="section-header">
 					<view class="section-title-line">
-						<view class="section-dot"></view>
-						<text class="section-title">开始使用</text>
+						<view class="paw-icon">🐾</view>
+						<text class="section-title">快速指引</text>
 					</view>
-					<view class="section-subtitle">选择您需要的服务</view>
 				</view>
 				
-				<view class="guide-grid">
+				<scroll-view scroll-x class="guide-scroll" :show-scrollbar="false">
 					<view class="guide-item" @click="gotoDoctor">
-						<view class="guide-icon">
-							<image src="/static/images/item-doctor.png" mode="aspectFill"></image>
-						</view>
-						<view class="guide-content">
-							<view class="guide-title">需要诊断？</view>
-							<view class="guide-text">AI兽医帮您快速分析</view>
-						</view>
+						<view class="guide-tag">急</view>
+						<text>主子不舒服？</text>
+						<image class="guide-mini-img" src="/static/images/item-doctor.png"></image>
 					</view>
-					
-					<view class="guide-item" @click="gotoIllness">
-						<view class="guide-icon">
-							<image src="/static/images/search-h.png" mode="aspectFill"></image>
-						</view>
-						<view class="guide-content">
-							<view class="guide-title">查询疾病？</view>
-							<view class="guide-text">专业疾病数据库</view>
-						</view>
-					</view>
-					
 					<view class="guide-item" @click="gotoKnowledge">
-						<view class="guide-icon">
-							<image src="/static/images/item-book.png" mode="aspectFill"></image>
-						</view>
-						<view class="guide-content">
-							<view class="guide-title">学习知识？</view>
-							<view class="guide-text">猫咪健康知识库</view>
-						</view>
+						<view class="guide-tag tag-blue">学</view>
+						<text>猫语翻译官</text>
+						<image class="guide-mini-img" src="/static/images/item-book.png"></image>
 					</view>
-				</view>
+					<view class="guide-item" @click="gotoIllness">
+						<view class="guide-tag tag-green">查</view>
+						<text>疫苗时间表</text>
+						<image class="guide-mini-img" src="/static/images/search-h.png"></image>
+					</view>
+				</scroll-view>
 			</view>
 			
-			<!-- 平台特色区域 -->
 			<view class="feature-section">
 				<view class="section-header">
 					<view class="section-title-line">
-						<view class="section-dot"></view>
+						<view class="paw-icon">🐾</view>
 						<text class="section-title">平台特色</text>
 					</view>
 				</view>
 				
-				<view class="feature-list">
-					<view class="feature-item">
-						<view class="feature-icon">✓</view>
-						<view class="feature-content">
-							<view class="feature-title">专业权威</view>
-							<view class="feature-text">基于兽医专业知识的AI诊断系统</view>
+				<view class="feature-card">
+					<view class="feature-row">
+						<view class="f-icon">🏆</view>
+						<view class="f-text">
+							<view class="f-title">专业权威</view>
+							<view class="f-desc">基于兽医专业知识构建</view>
 						</view>
 					</view>
-					
-					<view class="feature-item">
-						<view class="feature-icon">✓</view>
-						<view class="feature-content">
-							<view class="feature-title">全面覆盖</view>
-							<view class="feature-text">涵盖1000+猫咪疾病和500+药品</view>
-						</view>
-					</view>
-					
-					<view class="feature-item">
-						<view class="feature-icon">✓</view>
-						<view class="feature-content">
-							<view class="feature-title">便捷易用</view>
-							<view class="feature-text">随时随地，快速获取健康管理服务</view>
+					<view class="divider"></view>
+					<view class="feature-row">
+						<view class="f-icon">📚</view>
+						<view class="f-text">
+							<view class="f-title">全面覆盖</view>
+							<view class="f-desc">收录1000+种猫咪病症</view>
 						</view>
 					</view>
 				</view>
 			</view>
 			
-			<!-- 底部提示 -->
 			<view class="footer-tip">
-				<view class="tip-icon">🐱</view>
-				<view class="tip-text">关爱猫咪健康，从专业管理开始</view>
+				<text>— 🐱 每一个生命都值得被温柔以待 🐱 —</text>
 			</view>
 			
-			<!-- 底部留白 -->
 			<view class="bottom-space"></view>
 		</scroll-view>
 		
-		<!-- #ifdef H5 -->
-		<TabBar />
-		<!-- #endif -->
-	</view>
+		
+		</view>
 </template>
 
 <script setup>
 import TabBar from '@/components/TabBar.vue'
-import { ref, computed,onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { getUserInfo } from '../../api/user.js'
-import { userInfo } from 'os';
 
-const userName = ref(''); // 初始值为空
-const userImgPath = ref(''); // 初始值为空
+const userName = ref('');
+const userImgPath = ref('');
+
 onMounted(async()=>{
-	// 控制台打印严格模式状态
-	  console.log('Vue 严格模式是否开启：', __VUE_STRICT_MODE__)
-	
- 	const userId = uni.getStorageSync('userId')
-	
+	// 保持原有的逻辑不变
+	console.log('Vue 严格模式是否开启：', __VUE_STRICT_MODE__)
+	const userId = uni.getStorageSync('userId')
 	const res = await getUserInfo(userId)
 	if (res?.data) {
-	// console.log("==============",res.data)
-	 userName.value = res.data.userName; // 赋值给响应式变量
-	 userImgPath.value = res.data.imgPath
-	 uni.setStorageSync('userName', res.data.userName)
-	uni.setStorageSync('userAge', res.data.userAge)
-	uni.setStorageSync('userSex', res.data.userSex)
-	uni.setStorageSync('userEmail', res.data.userEmail)
-	uni.setStorageSync('userTel', res.data.userTel)
-	uni.setStorageSync('userImgPath', res.data.imgPath)
+		userName.value = res.data.userName;
+		userImgPath.value = res.data.imgPath
+		uni.setStorageSync('userName', res.data.userName)
+		uni.setStorageSync('userAge', res.data.userAge)
+		uni.setStorageSync('userSex', res.data.userSex)
+		uni.setStorageSync('userEmail', res.data.userEmail)
+		uni.setStorageSync('userTel', res.data.userTel)
+		uni.setStorageSync('userImgPath', res.data.imgPath)
 	}
-	
 })
-
-
-
-// 是否显示角标
-const showBadge = ref(true);
 
 // 计算问候语
 const greeting = computed(() => {
   const hour = new Date().getHours();
   if (hour < 6) return '夜深了';
-  if (hour < 12) return '早上好';
-  if (hour < 14) return '中午好';
+  if (hour < 12) return '早安喵'; // 改可爱一点
+  if (hour < 14) return '午安喵';
   if (hour < 18) return '下午好';
-  return '晚上好';
+  return '晚安喵';
 });
 
-// 原有功能函数保持不变
-const gotoDoctor = () => {
-	uni.switchTab({
-		url:"/pages/AIDoctor/AIDoctor"
-	})
-}
+// 路由跳转保持不变
+const gotoDoctor = () => uni.switchTab({ url:"/pages/AIDoctor/AIDoctor" })
+const gotoIllness = () => uni.switchTab({ url:"/pages/SearchIllness/SearchIllness" })
+const gotoKnowledge = () => uni.switchTab({ url:"/pages/Knowledge/Knowledge" })
+const gotoMedecine = () => uni.navigateTo({ url:"/pages/medicine/medicine" })
 
-const gotoIllness = () => {
-	uni.switchTab({
-		url:"/pages/SearchIllness/SearchIllness"
-	})
-}
-
-const gotoKnowledge = () => {
-	uni.switchTab({
-		url:"/pages/Knowledge/Knowledge"
-	})
-}
-
-const gotoMedecine = () => {
-	uni.navigateTo({
-		url:"/pages/medicine/medicine"
-	})
-}
-
-const showNotice = () => {
-	uni.showToast({
-		title: '暂无新通知',
-		icon: 'none'
-	})
-	showBadge.value = false;
-}
-
-const gotoSetting = () => {
-	uni.showToast({
-		title: '设置页面开发中',
-		icon: 'none'
-	})
-}
 </script>
 
 <style lang="scss" scoped>
+/* 变量定义：保持与登录页一致的暖色调 */
+$primary-pink: #ff9a9e;
+$primary-gradient: linear-gradient(120deg, #ff9a9e 0%, #fecfef 100%);
+$bg-gradient: linear-gradient(180deg, #fff1eb 0%, #ace0f9 100%);
+$card-bg: rgba(255, 255, 255, 0.9);
+$text-main: #444;
+$text-sub: #888;
+
 .layout {
 	height: 100vh;
 	width: 100%;
 	box-sizing: border-box;
-	background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+	background: $bg-gradient; /* 统一登录页背景 */
 	overflow: hidden;
+	position: relative;
 	
-	// 用户信息栏优化
+	/* 顶部装饰圆 - 增加氛围感 */
+	.bg-circle {
+		position: absolute;
+		border-radius: 50%;
+		z-index: 1;
+		filter: blur(60rpx);
+		opacity: 0.6;
+	}
+	.circle-1 {
+		width: 300rpx;
+		height: 300rpx;
+		background: #fecfef;
+		top: -100rpx;
+		right: -50rpx;
+	}
+	.circle-2 {
+		width: 200rpx;
+		height: 200rpx;
+		background: #ace0f9;
+		top: 100rpx;
+		left: -60rpx;
+	}
+	
+	// 用户栏
 	.user {
+		padding: 20rpx 40rpx;
 		display: flex;
-		padding: 20rpx 30rpx;
-		justify-content: space-between;
 		align-items: center;
-		background-color: rgba(255, 255, 255, 0.98);
-		backdrop-filter: blur(10px);
-		box-shadow: 0 4rpx 20rpx rgba(42, 67, 101, 0.08);
-		box-sizing: border-box;
-		width: 100%;
+		justify-content: space-between;
 		position: relative;
 		z-index: 10;
+		/* 移除明显的白色背景，改为透明+稍微下移，更通透 */
+		margin-top: 10rpx;
 		
 		.left {
 			display: flex;
 			align-items: center;
 			
-			image {
-				width: 88rpx;
-				height: 88rpx;
+			.avatar-box {
+				padding: 6rpx;
+				background: #fff;
 				border-radius: 50%;
-				box-shadow: 0 4rpx 12rpx rgba(42, 67, 101, 0.15);
-				border: 2rpx solid rgba(255, 255, 255, 0.9);
+				box-shadow: 0 4rpx 15rpx rgba(255, 154, 158, 0.3);
+				
+				image {
+					width: 90rpx;
+					height: 90rpx;
+					border-radius: 50%;
+					display: block;
+				}
 			}
 			
 			.text-wrap {
 				margin-left: 24rpx;
 				
 				.text-main {
-					font-size: 34rpx;
+					font-size: 36rpx;
 					font-weight: 700;
-					color: #2A4365;
-					line-height: 1.3;
-					margin-bottom: 6rpx;
+					color: $text-main;
+					display: flex;
+					align-items: center;
+					.emoji { margin-left: 10rpx; font-size: 30rpx; }
 				}
 				
 				.text-sub {
 					font-size: 24rpx;
-					color: #718096;
-					line-height: 1.2;
-					font-weight: 500;
-				}
-			}
-		}
-		
-		.right {
-			display: flex;
-			
-			.icon-wrap {
-				width: 64rpx;
-				height: 64rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				border-radius: 16rpx;
-				background: linear-gradient(135deg, #EDF2F7, #E2E8F0);
-				position: relative;
-				transition: all 0.3s ease;
-				
-				&:first-child {
-					margin-right: 20rpx;
-				}
-				
-				&:active {
-					transform: scale(0.95);
-					background: linear-gradient(135deg, #E2E8F0, #CBD5E0);
-				}
-				
-				.badge {
-					position: absolute;
-					top: 8rpx;
-					right: 8rpx;
-					width: 12rpx;
-					height: 12rpx;
-					background: #E53E3E;
-					border-radius: 50%;
-					border: 2rpx solid white;
+					color: $text-sub;
+					margin-top: 6rpx;
 				}
 			}
 		}
 	}
 	
-	// 主滚动区域
+	// 主滚动区
 	.main-scroll {
-		height: calc(100vh - 120rpx);
+		height: calc(100vh - 140rpx);
 		padding: 0 30rpx;
 		box-sizing: border-box;
-		width: 100%;
+		position: relative;
+		z-index: 2;
 	}
 	
-	// 品牌区域优化 - 改为医疗蓝配色
+	// 品牌/数据卡片 - 视觉重心
 	.brand-section {
 		margin-top: 20rpx;
+		margin-bottom: 40rpx;
 		
 		.brand-card {
 			position: relative;
-			border-radius: 24rpx;
+			border-radius: 40rpx; /* 大圆角 */
 			overflow: hidden;
-			box-shadow: 0 8rpx 30rpx rgba(66, 153, 225, 0.2);
+			box-shadow: 0 15rpx 35rpx rgba(255, 154, 158, 0.3);
+			transform: translateZ(0); /* 开启硬件加速防止圆角溢出 */
 			
 			.brand-bg {
-				background: linear-gradient(135deg, #4A6FA5, #38B2AC, #4299E1);
-				padding: 40rpx 30rpx;
-				position: relative;
-				z-index: 1;
-			}
-			
-			.brand-content {
+				background: linear-gradient(110deg, #ff9a9e, #fad0c4);
+				padding: 40rpx;
 				position: relative;
 				z-index: 2;
+			}
+			
+			.brand-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-start;
+				margin-bottom: 40rpx;
 				
 				.brand-title {
-					font-size: 36rpx;
+					font-size: 38rpx;
 					font-weight: 800;
 					color: #fff;
-					line-height: 1.3;
-					margin-bottom: 12rpx;
-					text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+					letter-spacing: 2rpx;
 				}
-				
 				.brand-subtitle {
-					font-size: 26rpx;
-					color: rgba(255, 255, 255, 0.95);
-					margin-bottom: 40rpx;
-					font-weight: 500;
+					font-size: 24rpx;
+					color: rgba(255,255,255, 0.9);
+					margin-top: 8rpx;
+				}
+				.brand-icon {
+					font-size: 60rpx;
+					opacity: 0.8;
+					transform: rotate(15deg);
+				}
+			}
+
+			.statistic-wrap {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				background: rgba(255,255,255,0.15);
+				border-radius: 24rpx;
+				padding: 20rpx 10rpx;
+				backdrop-filter: blur(5px);
+				
+				.line {
+					width: 2rpx;
+					height: 30rpx;
+					background: rgba(255,255,255,0.4);
 				}
 				
-				.statistic-wrap {
-					display: flex;
-					justify-content: space-around;
+				.statistic-item {
+					text-align: center;
+					flex: 1;
 					
-					.statistic-item {
-						text-align: center;
-						
-						.statistic-num {
-							font-size: 42rpx;
-							font-weight: 900;
-							color: #fff;
-							line-height: 1;
-							margin-bottom: 8rpx;
-							text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
-						}
-						
-						.statistic-text {
-							font-size: 22rpx;
-							color: rgba(255, 255, 255, 0.9);
-							font-weight: 500;
-						}
+					.statistic-num {
+						font-size: 36rpx;
+						font-weight: 700;
+						color: #fff;
+						margin-bottom: 4rpx;
+					}
+					
+					.statistic-text {
+						font-size: 22rpx;
+						color: rgba(255, 255, 255, 0.95);
 					}
 				}
 			}
 			
-			// 装饰元素
-			.decoration-item {
+			/* 卡片内的装饰气泡 */
+			.bubble {
 				position: absolute;
 				border-radius: 50%;
-				background: rgba(255, 255, 255, 0.15);
+				background: rgba(255,255,255,0.2);
 				z-index: 1;
 			}
-			
-			.deco-1 {
-				width: 120rpx;
-				height: 120rpx;
-				top: -40rpx;
-				right: -40rpx;
-			}
-			
-			.deco-2 {
-				width: 80rpx;
-				height: 80rpx;
-				bottom: 20rpx;
-				left: 20rpx;
-			}
-			
-			.deco-3 {
-				width: 60rpx;
-				height: 60rpx;
-				bottom: 60rpx;
-				right: 60rpx;
-			}
+			.b-1 { width: 150rpx; height: 150rpx; top: -50rpx; right: -30rpx; }
+			.b-2 { width: 80rpx; height: 80rpx; bottom: 30rpx; left: 20rpx; }
 		}
 	}
 	
-	// 所有section-header统一样式
+	// 通用标题样式
 	.section-header {
-		margin-bottom: 30rpx;
+		margin-bottom: 24rpx;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding: 0 10rpx;
 		
 		.section-title-line {
 			display: flex;
 			align-items: center;
-			margin-bottom: 12rpx;
 			
-			.section-dot {
-				width: 12rpx;
-				height: 12rpx;
-				background: linear-gradient(135deg, #4A6FA5, #38B2AC);
-				border-radius: 50%;
+			.paw-icon {
+				font-size: 28rpx;
 				margin-right: 12rpx;
+				/* 旋转一点点，更俏皮 */
+				transform: rotate(20deg); 
 			}
 			
 			.section-title {
-				font-size: 32rpx;
+				font-size: 34rpx;
 				font-weight: 700;
-				color: #2A4365;
+				color: $text-main;
 			}
 		}
 		
-		// 修复：添加section-subtitle的样式
 		.section-subtitle {
-			font-size: 26rpx;
-			color: #718096;
-			padding-left: 24rpx;
+			font-size: 24rpx;
+			color: #999;
 		}
 	}
 	
-	// 功能区域
+	// 功能Grid - 糖果色风格
 	.function-section {
-		margin-top: 40rpx;
+		margin-bottom: 40rpx;
 		
 		.function-grid {
 			display: grid;
@@ -547,300 +448,208 @@ const gotoSetting = () => {
 			gap: 24rpx;
 			
 			.function-card {
-				background: rgba(255, 255, 255, 0.95);
-				backdrop-filter: blur(10px);
-				border-radius: 20rpx;
+				background: #fff;
+				border-radius: 32rpx;
 				padding: 30rpx;
-				box-shadow: 0 4rpx 16rpx rgba(66, 153, 225, 0.1);
-				border: 1rpx solid rgba(226, 232, 240, 0.6);
-				transition: all 0.3s ease;
-				
-				&:active {
-					transform: translateY(4rpx);
-					box-shadow: 0 2rpx 8rpx rgba(66, 153, 225, 0.1);
-				}
-				
-				.card-header {
-					display: flex;
-					justify-content: space-between;
-					align-items: flex-start;
-					margin-bottom: 25rpx;
-					
-					.card-icon-wrap {
-						width: 70rpx;
-						height: 70rpx;
-						border-radius: 18rpx;
-						background: linear-gradient(135deg, #EBF8FF, #BEE3F8);
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						
-						image {
-							width: 36rpx;
-							height: 36rpx;
-						}
-					}
-					
-					.card-tag {
-						font-size: 20rpx;
-						color: #4A6FA5;
-						background: rgba(66, 153, 225, 0.1);
-						padding: 4rpx 12rpx;
-						border-radius: 12rpx;
-					}
-				}
-				
-				.card-content {
-					margin-bottom: 25rpx;
-					
-					.card-title {
-						font-size: 30rpx;
-						font-weight: 700;
-						color: #2A4365;
-						margin-bottom: 8rpx;
-					}
-					
-					.card-desc {
-						font-size: 24rpx;
-						color: #718096;
-					}
-				}
-				
-				.card-footer {
-					display: flex;
-					align-items: center;
-					justify-content: space-between;
-					border-top: 1rpx solid rgba(226, 232, 240, 0.6);
-					padding-top: 20rpx;
-					
-					.card-hint {
-						font-size: 24rpx;
-						color: #4A6FA5;
-						font-weight: 500;
-					}
-				}
-			}
-		}
-	}
-	
-	// 引导区域
-	.guide-section {
-		margin-top: 40rpx;
-		
-		.guide-grid {
-			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			gap: 20rpx;
-			
-			.guide-item {
-				background: rgba(255, 255, 255, 0.95);
-				border-radius: 18rpx;
-				padding: 25rpx;
+				box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.03);
 				display: flex;
 				flex-direction: column;
-				align-items: center;
-				box-shadow: 0 4rpx 16rpx rgba(66, 153, 225, 0.1);
-				transition: all 0.3s ease;
-				border: 1rpx solid rgba(226, 232, 240, 0.6);
+				position: relative;
+				transition: all 0.2s;
+				border: 2rpx solid transparent;
 				
 				&:active {
-					transform: translateY(4rpx);
-					background: rgba(255, 255, 255, 1);
+					transform: scale(0.98);
 				}
 				
-				.guide-icon {
-					width: 60rpx;
-					height: 60rpx;
-					border-radius: 15rpx;
-					background: linear-gradient(135deg, #EDF2F7, #E2E8F0);
+				/* 顶部图标区域 */
+				.card-icon-wrap {
+					width: 80rpx;
+					height: 80rpx;
+					border-radius: 24rpx;
 					display: flex;
 					align-items: center;
 					justify-content: center;
+					margin-bottom: 24rpx;
+					
+					image { width: 44rpx; height: 44rpx; }
+				}
+				
+				.card-title {
+					font-size: 30rpx;
+					font-weight: 700;
+					color: #333;
+					margin-bottom: 8rpx;
+				}
+				
+				.card-desc {
+					font-size: 22rpx;
+					color: #999;
 					margin-bottom: 20rpx;
-					
-					image {
-						width: 30rpx;
-						height: 30rpx;
-					}
 				}
 				
-				.guide-content {
+				.go-btn {
+					width: 60rpx;
+					height: 36rpx;
+					line-height: 36rpx;
 					text-align: center;
-					
-					.guide-title {
-						font-size: 26rpx;
-						font-weight: 700;
-						color: #2A4365;
-						margin-bottom: 6rpx;
-					}
-					
-					.guide-text {
-						font-size: 22rpx;
-						color: #718096;
-					}
+					background: #f5f5f5;
+					border-radius: 18rpx;
+					font-size: 20rpx;
+					color: #999;
+					align-self: flex-start;
+				}
+				
+				/* 配色方案 */
+				&.card-pink { 
+					.icon-bg-pink { background: #fff0f0; }
+					&:hover { border-color: #ffcccc; }
+				}
+				&.card-blue { 
+					.icon-bg-blue { background: #e8f4ff; }
+					&:hover { border-color: #cceeff; }
+				}
+				&.card-green { 
+					.icon-bg-green { background: #eaffea; }
+					&:hover { border-color: #ccffcc; }
+				}
+				&.card-orange { 
+					.icon-bg-orange { background: #fff8e1; }
+					&:hover { border-color: #ffecc2; }
 				}
 			}
 		}
 	}
 	
-	// 平台特色区域
-	.feature-section {
-		margin-top: 40rpx;
+	// 横向滚动引导
+	.guide-section {
+		margin-bottom: 40rpx;
 		
-		.feature-list {
-			background: rgba(255, 255, 255, 0.95);
-			border-radius: 20rpx;
-			padding: 30rpx;
-			box-shadow: 0 4rpx 16rpx rgba(66, 153, 225, 0.1);
-			border: 1rpx solid rgba(226, 232, 240, 0.6);
+		.guide-scroll {
+			white-space: nowrap;
+			width: 100%;
 			
-			.feature-item {
-				display: flex;
-				align-items: flex-start;
-				margin-bottom: 30rpx;
+			.guide-item {
+				display: inline-flex;
+				align-items: center;
+				background: #fff;
+				padding: 20rpx 30rpx;
+				border-radius: 50rpx; /* 胶囊形状 */
+				margin-right: 20rpx;
+				box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
 				
-				&:last-child {
-					margin-bottom: 0;
+				.guide-tag {
+					background: #ff9a9e;
+					color: #fff;
+					font-size: 20rpx;
+					padding: 4rpx 10rpx;
+					border-radius: 10rpx;
+					margin-right: 14rpx;
+					
+					&.tag-blue { background: #a18cd1; }
+					&.tag-green { background: #84fab0; color: #444;}
 				}
 				
-				.feature-icon {
-					width: 40rpx;
-					height: 40rpx;
-					background: linear-gradient(135deg, #4A6FA5, #38B2AC);
-					border-radius: 50%;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					color: white;
-					font-weight: bold;
-					margin-right: 20rpx;
-					flex-shrink: 0;
+				text {
+					font-size: 26rpx;
+					color: #555;
+					font-weight: 600;
+					margin-right: 14rpx;
 				}
 				
-				.feature-content {
-					flex: 1;
-					
-					.feature-title {
-						font-size: 28rpx;
-						font-weight: 700;
-						color: #2A4365;
-						margin-bottom: 8rpx;
-					}
-					
-					.feature-text {
-						font-size: 24rpx;
-						color: #718096;
-						line-height: 1.4;
-					}
+				.guide-mini-img {
+					width: 30rpx;
+					height: 30rpx;
+					opacity: 0.8;
 				}
 			}
 		}
 	}
 	
-	// 底部提示
-	.footer-tip {
-		margin: 40rpx 0 20rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: linear-gradient(135deg, rgba(66, 153, 225, 0.1), rgba(56, 178, 172, 0.1));
-		border-radius: 50rpx;
-		padding: 25rpx;
-		
-		.tip-icon {
-			font-size: 36rpx;
-			margin-right: 15rpx;
+	// 平台特色
+	.feature-section {
+		.feature-card {
+			background: #fff;
+			border-radius: 30rpx;
+			padding: 30rpx;
+			box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.02);
+			
+			.divider {
+				height: 2rpx;
+				background: #f5f5f5;
+				margin: 20rpx 0;
+			}
+			
+			.feature-row {
+				display: flex;
+				align-items: center;
+				
+				.f-icon {
+					font-size: 36rpx;
+					margin-right: 24rpx;
+				}
+				
+				.f-title {
+					font-size: 28rpx;
+					font-weight: 700;
+					color: #333;
+				}
+				
+				.f-desc {
+					font-size: 22rpx;
+					color: #999;
+					margin-top: 4rpx;
+				}
+			}
 		}
-		
-		.tip-text {
-			font-size: 26rpx;
-			color: #2A4365;
-			font-weight: 500;
+	}
+	
+	// 底部
+	.footer-tip {
+		text-align: center;
+		padding: 40rpx 0;
+		text {
+			font-size: 22rpx;
+			color: #bbb;
+			letter-spacing: 2rpx;
 		}
 	}
 	
 	.bottom-space {
-		height: 40rpx;
+		height: 0rpx; /* 留给Tabbar的空间 */
 	}
 }
 
-// 适配深色模式
+/* 深色模式适配 - 保持温暖的深色调 */
 @media (prefers-color-scheme: dark) {
 	.layout {
-		background: linear-gradient(180deg, #1A202C 0%, #171923 100%);
+		background: linear-gradient(180deg, #1a1a1a 0%, #2c2c2c 100%);
 		
-		.user {
-			background-color: rgba(45, 55, 72, 0.95);
+		.user .left .text-wrap .text-main { color: #eee; }
+		
+		.function-card, .guide-item, .feature-card {
+			background: #2a2a2a !important;
 			
-			.text-main {
-				color: #CBD5E0;
-			}
+			.card-title, .f-title { color: #eee !important; }
+			.card-desc, .f-desc { color: #888 !important; }
 			
-			.text-sub {
-				color: #A0AEC0;
-			}
+			/* 深色模式下的图标背景稍微暗一点 */
+			.icon-bg-pink { background: rgba(255, 154, 158, 0.1) !important; }
+			.icon-bg-blue { background: rgba(66, 153, 225, 0.1) !important; }
+			.icon-bg-green { background: rgba(72, 187, 120, 0.1) !important; }
+			.icon-bg-orange { background: rgba(237, 137, 54, 0.1) !important; }
 			
-			.icon-wrap {
-				background: linear-gradient(135deg, #2D3748, #4A5568);
+			.go-btn { background: #333 !important; color: #666 !important; }
+		}
+		
+		.brand-card {
+			/* 深色模式下品牌卡片可以稍微暗一点，但保持彩色 */
+			.brand-bg {
+				background: linear-gradient(110deg, #d66d75, #e29587); 
 			}
 		}
 		
-		.function-card, .guide-item, .feature-list {
-			background-color: rgba(45, 55, 72, 0.8);
-			border-color: rgba(74, 85, 104, 0.4);
-			
-			.card-title, .guide-title, .feature-title {
-				color: #CBD5E0;
-			}
-			
-			.card-desc, .guide-text, .feature-text {
-				color: #A0AEC0;
-			}
-			
-			.card-icon-wrap {
-				background: linear-gradient(135deg, #2D3748, #4A5568) !important;
-			}
-			
-			.guide-icon {
-				background: linear-gradient(135deg, #2D3748, #4A5568) !important;
-			}
-		}
-		
-		.footer-tip {
-			background: linear-gradient(135deg, rgba(66, 153, 225, 0.2), rgba(56, 178, 172, 0.2));
-			
-			.tip-text {
-				color: #CBD5E0;
-			}
-		}
-		
-		.section-title {
-			color: #CBD5E0 !important;
-		}
-		
-		.section-subtitle {
-			color: #A0AEC0 !important;
-		}
-		
-		.section-dot {
-			background: linear-gradient(135deg, #4299E1, #38B2AC) !important;
-		}
-		
-		.brand-bg {
-			background: linear-gradient(135deg, #2B6CB0, #319795, #3182CE) !important;
-		}
+		.section-title { color: #ddd !important; }
 	}
 }
-
-// 小程序特殊适配
-// #ifdef MP-WEIXIN
-.layout {
-	.user {
-		padding: 20rpx 24rpx;
-	}
-	.main-scroll {
-		padding: 0 24rpx;
-	}
-}
-// #endif
 </style>

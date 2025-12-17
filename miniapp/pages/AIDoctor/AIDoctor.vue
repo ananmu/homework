@@ -1,689 +1,352 @@
-<!-- src/pages/ai/AIDoctor.vue -->
 <template>
   <view class="chat-page">
-    <!-- 顶部标题栏 -->
     <view class="header">
-      <text class="title">🐷 AI 兽医助手</text>
-      <text class="subtitle">智能诊断 · 在线问诊</text>
+      <view class="header-card">
+        <view class="avatar-ring">
+          <image src="/static/images/doctor.png" mode="aspectFill" class="header-avatar"></image>
+          <view class="online-dot"></view>
+        </view>
+        <view class="header-text">
+          <text class="title">AI 喵医生</text>
+          <text class="subtitle">24小时在线 · 智能诊断</text>
+        </view>
+        <view class="header-icon">🏥</view>
+      </view>
     </view>
 
-    <!-- 聊天消息区 -->
     <scroll-view
       class="chat-box"
-      scroll-y
+      scroll-y="true"
+      enable-flex="true"
       :scroll-top="scrollTop"
       :scroll-with-animation="true"
     >
-      <!-- 历史消息和新消息 -->
-      <view v-for="(msg, i) in messages" :key="i" class="message-container">
-        <!-- AI消息 - QQ样式：头像左上方，对话框右侧 -->
-        <view v-if="msg.role === 'ai'" class="message-row ai">
-          <image class="avatar" src="/static/images/doctor.png" mode="aspectFill"></image>
-          <view class="bubble-wrapper">
-            <view class="bubble ai">
-              <text class="content">
-                <!-- 逐字动画：只有新消息且是AI消息才生效 -->
-                <template v-if="msg.isNewAI && msg.displayContent !== undefined">
-                  <text 
-                    v-for="(char, idx) in msg.displayContent" 
-                    :key="idx"
-                    :style="{animationDelay: `${idx * 30}ms`}"
-                    class="char"
-                  >{{ char }}</text>
-                </template>
-                <!-- 历史消息直接显示 -->
-                <template v-else>{{ msg.content }}</template>
-              </text>
-              <text class="time">{{ msg.time }}</text>
-            </view>
-          </view>
+      <view class="chat-padding">
+        <view class="welcome-tip">
+          <text>Meow~ 我是AI喵医生，请描述主子的症状</text>
         </view>
-        
-        <!-- 用户消息 - QQ样式：头像右上方，对话框左侧 -->
-        <view v-if="msg.role === 'user'" class="message-row user">
-          <view class="bubble-wrapper">
-            <view class="bubble user">
-              <text class="content">{{ msg.content }}</text>
-              <text class="time">{{ msg.time }}</text>
-            </view>
-          </view>
-          <image class="avatar" src="/static/images/user.jpg" mode="aspectFill"></image>
-        </view>
-      </view>
 
-      <!-- AI 加载中效果 -->
-      <view v-if="loadingAI" class="loading-ai">
-        <image src="/static/images/doctor.png" class="avatar"></image>
-        <view class="loading-container">
-          <text class="loading-text">AI 正在思考中</text>
-          <view class="loading-dots">
-            <text class="dot" :style="{animationDelay: `0ms`}">.</text>
-            <text class="dot" :style="{animationDelay: `200ms`}">.</text>
-            <text class="dot" :style="{animationDelay: `400ms`}">.</text>
+        <view v-for="(msg, i) in messages" :key="i" class="message-container" :class="msg.role">
+          <template v-if="msg.role === 'ai'">
+            <view class="avatar-wrap">
+              <image class="avatar" src="/static/images/doctor.png" mode="aspectFill"></image>
+            </view>
+            <view class="content-wrap">
+              <view class="bubble ai-bubble">
+                <text class="content">
+                  <template v-if="msg.isNewAI && msg.displayContent !== undefined">
+                    <text class="text-body">{{ cleanText(msg.displayContent) }}</text>
+                    <text class="cursor">|</text>
+                  </template>
+                  <template v-else>
+                    <text class="text-body">{{ cleanText(msg.content) }}</text>
+                  </template>
+                </text>
+              </view>
+              <text class="time">{{ msg.time }}</text>
+            </view>
+          </template>
+
+          <template v-if="msg.role === 'user'">
+            <view class="content-wrap user-wrap">
+              <view class="bubble user-bubble">
+                <text class="content">{{ msg.content }}</text>
+              </view>
+              <text class="time">{{ msg.time }}</text>
+            </view>
+            <view class="avatar-wrap">
+              <image class="avatar" :src="userAvatar || '/static/images/user.jpg'" mode="aspectFill"></image>
+            </view>
+          </template>
+        </view>
+
+        <view v-if="loadingAI" class="message-container ai loading-state">
+          <view class="avatar-wrap">
+            <image src="/static/images/doctor.png" class="avatar"></image>
+          </view>
+          <view class="bubble ai-bubble loading-bubble">
+            <view class="typing-dots">
+              <view class="dot"></view>
+              <view class="dot"></view>
+              <view class="dot"></view>
+            </view>
           </view>
         </view>
       </view>
+      <view style="height: 20rpx;"></view>
     </scroll-view>
 
-    <!-- 输入框区域 -->
     <view class="input-area">
-      <input
-        v-model="inputText"
-        class="input"
-        placeholder="请描述猫咪症状..."
-        confirm-type="send"
-        @confirm="sendMessage"
-        :disabled="loadingAI"
-      ></input>
-      <button class="send-btn" :disabled="loadingAI" @click="sendMessage">
-        <template v-if="loadingAI">
-          <view class="send-loading">
-            <view class="loading-spinner"></view>
-            <text>发送中</text>
-          </view>
-        </template>
-        <template v-else>
-          <text>发送</text>
-        </template>
-      </button>
+      <view class="input-box">
+        <input
+          v-model="inputText"
+          class="input"
+          placeholder="描述症状，例如：不吃东西..."
+          placeholder-class="input-placeholder"
+          confirm-type="send"
+          @confirm="sendMessage"
+          :disabled="loadingAI"
+          cursor-spacing="20"
+        />
+        <view 
+          class="send-btn" 
+          :class="{ 'active': inputText.trim().length > 0 }"
+          @click="sendMessage"
+        >
+          <template v-if="loadingAI">
+            <view class="spinner"></view>
+          </template>
+          <template v-else>
+            <text class="send-arrow">↑</text>
+          </template>
+        </view>
+      </view>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref, nextTick, onMounted, watch, onUnmounted } from 'vue'
-import {
-  conversationPage,
-  conversationAdd,
-  getOllama,
-  listBySession
-} from '@/api/articles.js'
+import { conversationPage, conversationAdd, getOllama, listBySession } from '@/api/articles.js'
 
 const userId = uni.getStorageSync('userId')
+const userAvatar = uni.getStorageSync('userImgPath')
+
 const sessions = ref([])
 const currentSessionId = ref(null)
 const messages = ref([])
 const inputText = ref('')
 const scrollTop = ref(0)
 const loadingAI = ref(false)
-let typingTimer = null // 逐字动画定时器
+let typingTimer = null 
 
 // 监听消息变化自动滚动
-watch([messages, loadingAI], () => {
-  scrollToBottom()
-}, { immediate: true })
+watch([messages, loadingAI], () => { 
+  scrollToBottom() 
+}, { deep: true })
 
-// 自动滚动到底部
+// 核心修改：滚动到底部逻辑优化
 const scrollToBottom = () => {
+  // 使用 nextTick 确保 DOM 已经更新
   nextTick(() => {
-    scrollTop.value = 999999
+    // 稍微延时，防止页面渲染未完成
+    setTimeout(() => {
+      // 技巧：先设置一个差异值，确保 scrollTop 发生变化，触发视图更新
+      scrollTop.value = scrollTop.value === 9999999 ? 9999998 : 9999999
+    }, 100)
   })
 }
 
-// 逐字显示AI新消息
+const cleanText = (text) => { if (!text) return ''; return text.replace(/###\s?/g, '').replace(/\*\*/g, '') }
+
+// 打字机效果
 const typeText = (msgIndex, fullText, speed = 30) => {
   let index = 0
   messages.value[msgIndex].displayContent = ''
-  
-  // 清除之前的定时器
   if (typingTimer) clearInterval(typingTimer)
   
   typingTimer = setInterval(() => {
     if (index < fullText.length) {
       messages.value[msgIndex].displayContent += fullText.charAt(index)
       index++
-      scrollToBottom()
+      // 打字过程中，每输出几个字就滚动一次，保证视角跟随
+      if(index % 2 === 0) scrollToBottom() 
     } else {
       clearInterval(typingTimer)
       typingTimer = null
-      // 完成打字后标记为非新消息
       messages.value[msgIndex].isNewAI = false
+      scrollToBottom()
     }
   }, speed)
 }
 
-// 初始化加载会话
-onMounted(async () => {
-  await loadSessions()
-})
+onMounted(async () => { await loadSessions() })
 
-// 加载会话列表
 async function loadSessions() {
   try {
-    const params = { pageNum: 1, pageSize: 10, sortField: 'createTime', sortOrder: 'desc' }
-    const res = await conversationPage(params)
+    const res = await conversationPage({ pageNum: 1, pageSize: 10, sortField: 'createTime', sortOrder: 'desc' })
     sessions.value = res.data?.data || []
-    
     if (sessions.value.length > 0) {
       currentSessionId.value = sessions.value[0].sessionId
       await loadHistory(currentSessionId.value)
-    } else {
-      await createSession()
-    }
-  } catch (err) {
-    uni.showToast({ title: '加载会话失败', icon: 'none' })
-  }
+    } else { await createSession() }
+  } catch (err) {}
 }
 
-// 切换会话
-async function switchSession(id) {
-  if (loadingAI.value) return
-  currentSessionId.value = id
-  await loadHistory(id)
-}
-
-// 创建新会话
 async function createSession() {
   try {
-    const res = await conversationAdd({
-      userId,
-      sessionId: 0,
-      userInput: '',
-      aiResponse: '',
-      conversationTime: '',
-      modelName: '',
-      responseTime: 0
-    })
-    if (res.code === 200 && res.data === true) {
-      uni.showToast({ title: '新建会话成功', icon: 'success' })
-      await loadSessions()
-    }
-  } catch {
-    uni.showToast({ title: '创建会话失败', icon: 'none' })
-  }
+    const res = await conversationAdd({ userId, sessionId: 0, userInput: '', aiResponse: '', conversationTime: '', modelName: '', responseTime: 0 })
+    if (res.code === 200) await loadSessions()
+  } catch {}
 }
 
-// 加载历史聊天记录
 async function loadHistory(sessionId) {
   try {
-    messages.value = [] // 清空现有消息
+    messages.value = []
     loadingAI.value = true
-    
     const res = await listBySession({ sessionId })
     const list = res.data || []
-    console.log('历史消息列表：', list) // 调试用
-    
-    // 展平历史记录
     if (list.length > 0) {
       messages.value = list.flatMap(item => [
-        // 用户消息 - 标准字段，无逐字动画
-        {
-          role: 'user',
-          content: item.userInput || '',
-          time: item.conversationTime ? item.conversationTime.slice(11,19) : new Date().toTimeString().slice(0,8),
-          isNewAI: false // 标记为非新AI消息
-        },
-        // AI消息 - 标准字段，无逐字动画
-        {
-          role: 'ai',
-          content: item.aiResponse || '暂无回复',
-          time: item.conversationTime ? item.conversationTime.slice(11,19) : new Date().toTimeString().slice(0,8),
-          isNewAI: false // 标记为非新AI消息
-        }
+        { role: 'user', content: item.userInput || '', time: formatTime(item.conversationTime), isNewAI: false },
+        { role: 'ai', content: item.aiResponse || '暂无回复', time: formatTime(item.conversationTime), isNewAI: false }
       ])
-    } else {
-      // 无历史记录时的提示
-      messages.value.push({
-        role: 'ai',
-        content: '暂无历史聊天记录，开始咨询吧！',
-        time: new Date().toTimeString().slice(0,8),
-        isNewAI: false
-      })
     }
-    
-  } catch (error) {
-    console.error('加载历史失败：', error)
-    uni.showToast({ title: '加载历史失败', icon: 'none' })
-    // 错误提示消息
-    messages.value.push({
-      role: 'ai',
-      content: '加载历史记录失败，请重试',
-      time: new Date().toTimeString().slice(0,8),
-      isNewAI: false
-    })
-  } finally {
-    loadingAI.value = false
-    scrollToBottom()
+  } catch (error) {} finally { 
+    loadingAI.value = false; 
+    scrollToBottom() 
   }
 }
 
-// 发送消息
+function formatTime(timeStr) { return timeStr && timeStr.length > 16 ? timeStr.slice(11, 16) : new Date().toTimeString().slice(0,5); }
+
+// 发送消息逻辑
 async function sendMessage() {
   const text = inputText.value.trim()
   if (!text || !currentSessionId.value || loadingAI.value) return
-
-  // 添加用户消息
-  const now = new Date()
-  const timeStr = now.toTimeString().slice(0, 8)
-  messages.value.push({ 
-    role: 'user', 
-    content: text,
-    time: timeStr,
-    isNewAI: false
-  })
+  
+  // 1. 推入用户消息
+  messages.value.push({ role: 'user', content: text, time: formatTime(null), isNewAI: false })
   inputText.value = ''
   loadingAI.value = true
+  
+  // 2. 核心修改：等待DOM渲染后，立即滚动到底部
+  nextTick(() => {
+    scrollToBottom()
+  })
 
   try {
-    const res = await getOllama({
-      prompt: text,
-      sessionId: currentSessionId.value
-    })
-
-    const aiContent = res.code === 200 && res.data 
-      ? (res.data.aiResponse || 'AI暂时无法回复，请稍后再试～')
-      : 'AI响应异常，请稍后重试。'
-      
-    const aiTime = res.data?.conversationTime 
-      ? res.data.conversationTime.slice(11,19) 
-      : new Date().toTimeString().slice(0,8)
+    const res = await getOllama({ prompt: text, sessionId: currentSessionId.value })
+    const aiContent = res.code === 200 && res.data ? (res.data.aiResponse || 'Thinking...') : 'Network Error'
     
-    // 添加AI新消息（带逐字动画）
-    const aiMsgIndex = messages.value.push({
-      role: 'ai',
-      content: aiContent, // 完整内容
-      displayContent: '', // 逐字显示用
-      time: aiTime,
-      isNewAI: true // 标记为新AI消息，启用逐字动画
-    }) - 1
+    // 3. 收到AI消息，开始打字
+    const aiMsgIndex = messages.value.push({ role: 'ai', content: aiContent, displayContent: '', time: formatTime(null), isNewAI: true }) - 1
     
-    // 开始逐字动画
-    nextTick(() => {
-      typeText(aiMsgIndex, aiContent)
-    })
-
+    nextTick(() => { typeText(aiMsgIndex, aiContent) })
   } catch (err) {
-    uni.showToast({ title: 'AI响应失败', icon: 'none' })
-    // 异常消息
-    const aiMsgIndex = messages.value.push({
-      role: 'ai',
-      content: '网络异常，AI响应失败，请检查网络后重试。',
-      displayContent: '',
-      time: new Date().toTimeString().slice(0,8),
-      isNewAI: true
-    }) - 1
-    
-    nextTick(() => {
-      typeText(aiMsgIndex, '网络异常，AI响应失败，请检查网络后重试。')
-    })
-  } finally {
-    loadingAI.value = false
+    messages.value.push({ role: 'ai', content: '网络错误', time: formatTime(null), isNewAI: false })
+  } finally { 
+    loadingAI.value = false; 
+    scrollToBottom() 
   }
 }
 
-// 页面卸载清理定时器
-onUnmounted(() => {
-  if (typingTimer) clearInterval(typingTimer)
-})
+onUnmounted(() => { if (typingTimer) clearInterval(typingTimer) })
 </script>
 
 <style lang="scss" scoped>
+$primary-color: #ff9a9e;
+$ai-bubble-bg: #ffffff;
+$user-bubble-bg: linear-gradient(135deg, #ff9a9e 0%, #fa709a 100%);
+$text-main: #333;
+
 .chat-page {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: linear-gradient(180deg, #f8fbff 0%, #eef3f8 100%);
+  background-color: #f7f8fc;
+  overflow: hidden; 
 }
 
-/* 顶部标题 */
+/* 顶部标题栏 */
 .header {
-  text-align: center;
-  padding: 40rpx 0 20rpx 0;
-  background: linear-gradient(135deg, #4fc3f7, #81d4fa);
-  color: #fff;
-  border-bottom-left-radius: 40rpx;
-  border-bottom-right-radius: 40rpx;
-  box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.1);
-}
-
-.header .title {
-  font-size: 40rpx;
-  font-weight: 700;
-}
-
-.header .subtitle {
-  font-size: 26rpx;
-  opacity: 0.9;
-}
-
-/* 聊天区域 - 修复内边距，防止头像被遮挡 */
-.chat-box {
-  flex: 1;
-  padding: 30rpx 25rpx; /* 增加左右内边距，预留更多空间 */
-  overflow-y: auto;
-  background: #f6f8fa;
-  box-sizing: border-box; /* 确保内边距不影响宽度计算 */
-}
-
-/* 消息容器 - 控制整行间距 */
-.message-container {
-  margin-bottom: 30rpx;
-  width: 100%; /* 确保容器占满宽度 */
-}
-
-/* QQ样式消息行 - 核心修复：统一宽度控制 */
-.message-row {
-  display: flex;
-  align-items: flex-start;
-  width: 100%; /* 占满容器宽度 */
-}
-
-/* AI消息样式 - 限制最大宽度，避免过宽 */
-.message-row.ai {
-  justify-content: flex-start;
-}
-
-.message-row.ai .avatar {
-  margin-right: 15rpx;
-  margin-top: 0;
-  z-index: 10; /* 确保头像在最上层 */
-}
-
-.message-row.ai .bubble-wrapper {
-  margin-top: 8rpx; /* 让消息框略低于头像 */
-  max-width: calc(100% - 100rpx); /* 限制最大宽度，避免过宽 */
-}
-
-/* 用户消息样式 - 彻底左移，远离头像 */
-.message-row.user {
-  justify-content: flex-end;
-}
-
-.message-row.user .avatar {
-  margin-left: 25rpx; /* 大幅增加间距，彻底远离对话框 */
-  margin-top: 0;
-  z-index: 10; /* 确保头像在最上层 */
-}
-
-.message-row.user .bubble-wrapper {
-  margin-top: 8rpx; /* 让消息框略低于头像 */
-  max-width: calc(100% - 110rpx); /* 大幅减小最大宽度，左移对话框 */
-  margin-right: 10rpx; /* 额外左移 */
-}
-
-/* 头像样式 - 确保完整显示 */
-.avatar {
-  width: 70rpx;
-  height: 70rpx;
-  border-radius: 50%;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.15);
-  flex-shrink: 0; /* 禁止头像压缩 */
-  flex-grow: 0; /* 禁止头像拉伸 */
-  display: block; /* 确保为块级元素 */
-  position: relative;
-}
-
-/* 气泡容器 - 精确计算宽度 */
-.bubble-wrapper {
-  flex-shrink: 1; /* 允许气泡容器收缩 */
-}
-
-/* 气泡样式 - 统一内边距，避免过宽 */
-.bubble {
-  padding: 20rpx 26rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  max-width: 100%; /* 不超过容器宽度 */
-}
-
-/* AI气泡样式 */
-.bubble.ai {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-bottom-left-radius: 8rpx;
-}
-
-.bubble.ai::before {
-  content: '';
-  position: absolute;
-  left: -16rpx;
-  top: 12rpx;
-  width: 0;
-  height: 0;
-  border-width: 8rpx 16rpx 8rpx 0;
-  border-style: solid;
-  border-color: transparent #fff transparent transparent;
-  z-index: 1;
-}
-
-/* 用户气泡样式 - 三角完全内缩，不超出 */
-.bubble.user {
-  background: linear-gradient(135deg, #a5d6a7, #66bb6a);
-  color: #fff;
-  border-bottom-right-radius: 8rpx;
-}
-
-.bubble.user::before {
-  content: '';
-  position: absolute;
-  right: -8rpx; /* 大幅内缩，完全不碰头像 */
-  top: 12rpx;
-  width: 0;
-  height: 0;
-  border-width: 8rpx 0 8rpx 8rpx; /* 减小三角尺寸 */
-  border-style: solid;
-  border-color: transparent transparent transparent #66bb6a;
-  z-index: 1;
-}
-
-/* 时间样式 */
-.bubble .time {
-  font-size: 20rpx;
-  color: #999;
-  align-self: flex-end;
-  margin-top: 8rpx;
-}
-
-/* 用户消息时间颜色 */
-.message-row.user .bubble .time {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* 内容样式 - 限制行宽，避免过宽 */
-.bubble .content {
-  font-size: 30rpx;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-wrap: break-word; /* 自动换行 */
-  word-break: break-all; /* 强制换行 */
-}
-
-/* 逐字动画 */
-.bubble .content .char {
-  animation: fadeInChar 0.3s ease forwards;
-  opacity: 0;
-}
-
-/* 逐字出现动画 */
-@keyframes fadeInChar {
-  from {
-    opacity: 0;
-    transform: translateY(2rpx);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* AI加载中样式 - 同步宽度控制 */
-.loading-ai {
-  display: flex;
-  align-items: flex-start;
-  gap: 15rpx;
-  padding: 0 10rpx;
-  margin-bottom: 30rpx;
-  width: 100%;
-}
-
-.loading-ai .avatar {
-  width: 70rpx;
-  height: 70rpx;
-  border-radius: 50%;
-  animation: breathe 2s infinite ease-in-out;
-  z-index: 10;
-}
-
-.loading-ai .loading-container {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  padding: 20rpx 30rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.05);
-  margin-top: 8rpx;
-  max-width: calc(100% - 100rpx); /* 同步AI消息宽度 */
-}
-
-.loading-ai .loading-text {
-  font-size: 28rpx;
-  color: #777;
-}
-
-.loading-ai .loading-dots {
-  display: flex;
-  margin-left: 10rpx;
-  height: 30rpx;
-  align-items: center;
-}
-
-.loading-ai .loading-dots .dot {
-  font-size: 30rpx;
-  color: #4fc3f7;
-  animation: dotBounce 1.5s infinite ease-in-out;
-  display: inline-block;
-  margin: 0 4rpx;
-}
-
-/* 呼吸动画 */
-@keyframes breathe {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 0.9;
-  }
-}
-
-/* 点点弹跳动画 */
-@keyframes dotBounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8rpx);
-  }
-}
-
-/* 输入框区域 */
-.input-area {
-  /* #ifdef H5 */
-  margin-bottom: 100px;
-  /* #endif */
-  display: flex;
-  align-items: center;
-  padding: 20rpx;
-  background: #fff;
-  border-top: 1px solid #ddd;
-  box-sizing: border-box;
-}
-
-.input-area .input {
-  flex: 1;
-  padding: 16rpx 26rpx;
-  border: 1px solid #ccc;
-  border-radius: 50rpx;
-  font-size: 30rpx;
-  margin-right: 16rpx;
-  transition: border-color 0.3s;
-}
-
-.input-area .input:disabled {
-  background-color: #f5f5f5;
-  color: #999;
-  border-color: #e0e0e0;
-}
-
-.input-area .input:focus {
-  border-color: #4fc3f7;
-  box-shadow: 0 0 0 2rpx rgba(79, 195, 247, 0.2);
-}
-
-.input-area .send-btn {
-  background: linear-gradient(135deg, #43a047, #66bb6a);
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 80rpx;
-  height: 80rpx;
-  font-size: 28rpx;
-  font-weight: 600;
-  transition: all 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0 30rpx 10rpx; 
+  background: linear-gradient(180deg, #ffeff0 0%, #f7f8fc 100%);
+  padding-top: var(--status-bar-height); 
   flex-shrink: 0;
-}
-
-.input-area .send-btn:active {
-  opacity: 0.8;
-  transform: scale(0.95);
-}
-
-.input-area .send-btn:disabled {
-  opacity: 0.6;
-  background: linear-gradient(135deg, #a5d6a7, #81c784);
-}
-
-/* 发送按钮加载动画 */
-.send-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8rpx;
-}
-
-.send-loading .loading-spinner {
-  width: 24rpx;
-  height: 24rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  border-top-color: #fff;
-  animation: spin 1s linear infinite;
-}
-
-/* 旋转动画 */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* 适配小屏幕 */
-@media (max-height: 600px) {
-  .chat-box {
-    padding: 20rpx 20rpx;
-  }
   
-  .message-container {
-    margin-bottom: 20rpx;
-  }
-  
-  .loading-ai {
-    margin-bottom: 20rpx;
-  }
-  
-  .message-row.ai .bubble-wrapper {
-    max-width: calc(100% - 90rpx);
-  }
-  
-  .message-row.user .bubble-wrapper {
-    max-width: calc(100% - 100rpx);
+  .header-card {
+    margin-top: 0; 
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 30rpx;
+    padding: 16rpx 24rpx;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 4rpx 16rpx rgba(255, 154, 158, 0.15);
+    border: 2rpx solid rgba(255, 255, 255, 0.6);
+
+    .avatar-ring {
+      position: relative;
+      margin-right: 20rpx;
+      .header-avatar {
+        width: 76rpx; height: 76rpx;
+        border-radius: 50%;
+        border: 4rpx solid #fff;
+        background: #eee;
+      }
+      .online-dot {
+        position: absolute; bottom: 4rpx; right: 4rpx;
+        width: 18rpx; height: 18rpx;
+        background: #07c160; border: 4rpx solid #fff; border-radius: 50%;
+      }
+    }
+    .header-text {
+      flex: 1; display: flex; flex-direction: column;
+      .title { font-size: 30rpx; font-weight: 800; color: #333; }
+      .subtitle { font-size: 20rpx; color: #ff9a9e; font-weight: 600; }
+    }
+    .header-icon { font-size: 36rpx; opacity: 0.8; }
   }
 }
+
+/* 聊天区域 */
+.chat-box { flex: 1; height: 0; width: 100%; }
+.chat-padding { padding: 10rpx 30rpx; }
+
+.welcome-tip {
+  text-align: center; margin: 10rpx 0 20rpx;
+  text { background: rgba(255, 255, 255, 0.6); padding: 8rpx 24rpx; border-radius: 30rpx; font-size: 22rpx; color: #999; }
+}
+
+.message-container { display: flex; margin-bottom: 30rpx; width: 100%; }
+.avatar-wrap { flex-shrink: 0; .avatar { width: 76rpx; height: 76rpx; border-radius: 50%; background: #fff; } }
+.content-wrap { max-width: 72%; display: flex; flex-direction: column; }
+.bubble { padding: 20rpx 26rpx; font-size: 28rpx; line-height: 1.5; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05); }
+.text-body { white-space: pre-wrap; }
+.time { font-size: 18rpx; color: #ccc; margin-top: 8rpx; }
+
+.message-container.ai { justify-content: flex-start; .avatar-wrap { margin-right: 16rpx; } .bubble.ai-bubble { background: $ai-bubble-bg; color: $text-main; border-radius: 6rpx 24rpx 24rpx 24rpx; } .time { margin-left: 6rpx; } }
+.message-container.user { justify-content: flex-end; .avatar-wrap { margin-left: 16rpx; } .content-wrap { align-items: flex-end; } .bubble.user-bubble { background: $user-bubble-bg; color: #fff; border-radius: 24rpx 6rpx 24rpx 24rpx; } .time { margin-right: 6rpx; } }
+
+/* 底部输入框区域 */
+.input-area {
+  background: #fff;
+  padding: 0rpx 30rpx; 
+  // 仅适配底部安全区高度，不加额外padding，防止过大
+  // padding-bottom: constant(safe-area-inset-bottom);
+  // padding-bottom: env(safe-area-inset-bottom);
+  
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.03);
+  flex-shrink: 0; 
+  
+  .input-box {
+    display: flex;
+    align-items: center; 
+    background: #f5f7fa;
+    border-radius: 50rpx;
+    padding: 8rpx 8rpx 8rpx 24rpx; 
+    border: 2rpx solid transparent; 
+    transition: all 0.3s;
+    /* 使用 Margin 来控制视觉间距，实现上下对称 */
+    margin-top: 10rpx;
+    margin-bottom: 10rpx;
+    
+    &:focus-within { background: #fff; border-color: #ff9a9e; box-shadow: 0 0 10rpx rgba(255, 154, 158, 0.2); }
+    
+    .input { flex: 1; height: 64rpx; font-size: 28rpx; color: #333; }
+    .send-btn {
+      flex-shrink: 0; width: 64rpx; height: 64rpx; border-radius: 50%;
+      background: #e0e0e0; display: flex; align-items: center; justify-content: center; margin-left: 16rpx; transition: all 0.3s;
+      .send-arrow { color: #fff; font-size: 30rpx; font-weight: bold; transform: translateY(-2rpx); }
+      &.active { background: $user-bubble-bg; box-shadow: 0 4rpx 10rpx rgba(255, 154, 158, 0.4); transform: scale(1.05); }
+      .spinner { width: 28rpx; height: 28rpx; border: 4rpx solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    }
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.typing-dots { display: flex; align-items: center; height: 30rpx; .dot { width: 10rpx; height: 10rpx; background: #ccc; border-radius: 50%; margin: 0 6rpx; animation: bounce 1.4s infinite ease-in-out both; &:nth-child(1) { animation-delay: -0.32s; } &:nth-child(2) { animation-delay: -0.16s; } } }
+@keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+.cursor { display: inline-block; width: 4rpx; height: 28rpx; background-color: #333; vertical-align: middle; animation: blink 1s infinite; margin-left: 4rpx; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 </style>
