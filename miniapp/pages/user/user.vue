@@ -1,169 +1,134 @@
 <template>
-  <scroll-view scroll-y class="page-scroll" :enhanced="true">
-    <view class="my-layout">
-      <!-- 顶部用户信息区 -->
-      <view class="user-header">
-        <!-- 背景渐变层 -->
-        <view class="header-bg"></view>
-        <!-- 用户信息卡片 -->
-        <view class="user-card">
-          <!-- 头像区域 -->
-          <view class="avatar-wrap">
+  <scroll-view scroll-y class="page-scroll" :enhanced="true" :bounce="true">
+    <view class="profile-page">
+      
+      <view class="header-bg">
+        <view class="bg-circle c1"></view>
+        <view class="bg-circle c2"></view>
+      </view>
+
+      <view class="user-card">
+        <view class="user-content-center">
+          <view class="avatar-box">
             <image 
               class="avatar" 
               :src="userInfo.img_path || defaultAvatar" 
               mode="aspectFill"
               @error="handleAvatarError"
             ></image>
-            <!-- 性别标识 -->
-            <view class="gender-tag" :class="userInfo.user_sex === '男' ? 'male' : 'female'">
-              {{ userInfo.user_sex || '未知' }}
-            </view>
           </view>
           
-          <!-- 基本信息 -->
-          <view class="user-basic">
-            <view class="user-name">{{ userInfo.user_name || '未设置昵称' }}</view>
-            <view class="user-desc">
-              <text class="age">{{ userInfo.user_age || '未知' }}岁</text>
-              <text class="split">|</text>
-              <text class="tel">{{ userInfo.user_tel ? formatTel(userInfo.user_tel) : '未绑定手机号' }}</text>
+          <view class="name-box">
+            <view class="name-row">
+              <text class="name">{{ userInfo.user_name || '铲屎官' }}</text>
+              <view class="gender-icon" v-if="userInfo.user_sex" :class="userInfo.user_sex === '女' ? 'female' : 'male'">
+                <uni-icons :type="userInfo.user_sex === '女' ? 'staff-filled' : 'person-filled'" size="12" color="#fff"></uni-icons>
+              </view>
+            </view>
+            <view class="role-tag">
+              <text>认证用户</text>
             </view>
           </view>
         </view>
       </view>
 
-      <!-- 详细信息区 -->
-      <view class="info-section">
-        <view class="section-title">个人资料</view>
+      <view class="menu-group">
+        <view class="group-title">我的档案</view>
         
-        <!-- 信息列表 -->
-        <view class="info-list">
-          <view class="info-item">
-            <view class="item-label">
-              <uni-icons type="person" size="22" color="#666"></uni-icons>
-              <text>昵称</text>
-            </view>
-            <view class="item-value">{{ userInfo.user_name || '未设置' }}</view>
-          </view>
-          
-          <view class="info-item">
-            <view class="item-label">
-              <uni-icons type="calendar" size="22" color="#666"></uni-icons>
-              <text>年龄</text>
-            </view>
-            <view class="item-value">{{ userInfo.user_age || '未设置' }}</view>
-          </view>
-          
-          <view class="info-item">
-            <view class="item-label">
-              <uni-icons type="staff" size="22" color="#666"></uni-icons>
-              <text>性别</text>
-            </view>
-            <view class="item-value">{{ userInfo.user_sex || '未设置' }}</view>
-          </view>
-          
-          <view class="info-item">
-            <view class="item-label">
-              <uni-icons type="email" size="22" color="#666"></uni-icons>
-              <text>邮箱</text>
-            </view>
-            <view class="item-value">{{ userInfo.user_email || '未绑定' }}</view>
-          </view>
-          
-          <view class="info-item">
-            <view class="item-label">
-              <uni-icons type="phone" size="22" color="#666"></uni-icons>
-              <text>手机号</text>
-            </view>
-            <view class="item-value">{{ userInfo.user_tel || '未绑定' }}</view>
-          </view>
+        <view class="menu-item">
+          <view class="icon-box green"><uni-icons type="phone" size="20" color="#84fab0"></uni-icons></view>
+          <text class="label">手机号</text>
+          <text class="value">{{ userInfo.user_tel ? formatTel(userInfo.user_tel) : '未绑定' }}</text>
         </view>
-      </view>
 
-      <!-- 功能操作区 -->
-      <view class="action-section">
-        <view class="section-title">账户操作</view>
+        <view class="menu-item">
+          <view class="icon-box pink"><uni-icons type="person" size="20" color="#ff9a9e"></uni-icons></view>
+          <text class="label">昵称</text>
+          <text class="value">{{ userInfo.user_name || '未设置' }}</text>
+        </view>
         
-        <view class="action-list">
-          <!-- <view class="action-item" @click="editProfile">
-            <view class="action-label">
-              <uni-icons type="compose" size="22" color="#43a047"></uni-icons>
-              <text>编辑资料</text>
-            </view>
-            <uni-icons type="right" size="20" color="#ccc"></uni-icons>
-          </view> -->
-          
-          <view class="action-item" @click="logout">
-            <view class="action-label">
-              <uni-icons type="logout" size="22" color="#e53935"></uni-icons>
-              <text>退出登录</text>
-            </view>
-            <uni-icons type="right" size="20" color="#ccc"></uni-icons>
-          </view>
+        <view class="menu-item">
+          <view class="icon-box blue"><uni-icons type="calendar" size="20" color="#a18cd1"></uni-icons></view>
+          <text class="label">年龄</text>
+          <text class="value">{{ userInfo.user_age ? userInfo.user_age + '岁' : '保密' }}</text>
+        </view>
+        
+        <view class="menu-item">
+          <view class="icon-box orange"><uni-icons type="email" size="20" color="#fbc2eb"></uni-icons></view>
+          <text class="label">邮箱</text>
+          <text class="value">{{ userInfo.user_email || '未绑定' }}</text>
         </view>
       </view>
 
-      <!-- 底部版权信息 -->
+      <view class="menu-group">
+        <view class="menu-item click-effect" @click="logout">
+          <view class="icon-box red"><uni-icons type="closeempty" size="20" color="#ff6b6b"></uni-icons></view>
+          <text class="label">退出登录</text>
+          <uni-icons type="right" size="14" color="#ccc"></uni-icons>
+        </view>
+      </view>
+
       <view class="footer">
-        <text class="copyright">© 2025 药品信息平台 版权所有</text>
+        <text class="copyright">Meow~ 每一天都要开心哦</text>
       </view>
+      
+      <view class="safe-area-bottom"></view>
 
-      <!-- #ifdef H5 -->
       <TabBar />
-      <!-- #endif -->
-    </view>
+      </view>
   </scroll-view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import TabBar from '@/components/TabBar.vue'
 
 // 默认头像
-const defaultAvatar = 'https://tse4-mm.cn.bing.net/th/id/OIP-C.Xd88RmKtrH3ORAfPnL3gwAAAAA?w=168&h=180&c=7&r=0&o=5&dpr=1.3&pid=1.7'
+const defaultAvatar = 'https://img.freepik.com/free-vector/cute-cat-illustration-gradient_23-2150247656.jpg' 
 
-// 模拟用户数据（实际项目中从接口/缓存获取）
+// 用户数据
 const userInfo = ref({
-  user_name: uni.getStorageSync('userName'),
-  user_age: uni.getStorageSync('userAge'),
-  user_sex: uni.getStorageSync('userSex'),
-  user_email:uni.getStorageSync('userEmail'),
-  user_tel: uni.getStorageSync('userTel'),
-  img_path: uni.getStorageSync('userImgPath') // 实际项目中替换为用户头像地址
+  user_name: '',
+  user_age: '',
+  user_sex: '',
+  user_email: '',
+  user_tel: '',
+  img_path: ''
 })
 
-// 处理头像加载失败
-const handleAvatarError = (e) => {
+onLoad(() => {
+  userInfo.value = {
+    user_name: uni.getStorageSync('userName'),
+    user_age: uni.getStorageSync('userAge'),
+    user_sex: uni.getStorageSync('userSex'),
+    user_email: uni.getStorageSync('userEmail'),
+    user_tel: uni.getStorageSync('userTel'),
+    img_path: uni.getStorageSync('userImgPath')
+  }
+})
+
+// 头像加载失败兜底
+const handleAvatarError = () => {
   userInfo.value.img_path = defaultAvatar
 }
 
-// 格式化手机号（隐藏中间四位）
+// 格式化手机号
 const formatTel = (tel) => {
   if (!tel || tel.length !== 11) return tel
   return tel.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')
 }
 
-// 编辑资料
-const editProfile = () => {
-  uni.showToast({
-    title: '编辑资料功能待开发',
-    icon: 'none'
-  })
-}
-
 // 退出登录
 const logout = () => {
   uni.showModal({
-    title: '确认退出',
-    content: '是否确定退出当前账号？',
+    title: '温馨提示',
+    content: '确定要退出当前账号吗？',
+    confirmColor: '#ff9a9e',
     success: (res) => {
       if (res.confirm) {
-        // 清除登录状态
-        uni.removeStorageSync('token')
-        uni.reLaunch({
-          url: '/pages/login/login'
-        })
+        uni.clearStorageSync()
+        uni.reLaunch({ url: '/pages/login/login' })
       }
     }
   })
@@ -171,214 +136,163 @@ const logout = () => {
 </script>
 
 <style lang="scss" scoped>
-// 页面滚动容器
+/* 变量定义 */
+$primary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+$bg-color: #f7f8fc;
+$text-main: #333;
+$card-radius: 30rpx;
+
 .page-scroll {
   height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $bg-color;
 }
 
-// 主布局
-.my-layout {
+.profile-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
-}
-
-// 顶部用户信息区
-.user-header {
   position: relative;
   padding-bottom: 40rpx;
+}
 
-  .header-bg {
+/* 顶部背景 */
+.header-bg {
+  height: 320rpx; /* 稍微减小高度，因为内容变少了 */
+  background: $primary-gradient;
+  position: relative;
+  overflow: hidden;
+  border-bottom-left-radius: 60rpx;
+  border-bottom-right-radius: 60rpx;
+  
+  .bg-circle {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 220rpx;
-    background: linear-gradient(135deg, #66d1ff, #3182CE);
-    border-bottom-left-radius: 40rpx;
-    border-bottom-right-radius: 40rpx;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
   }
+  .c1 { width: 300rpx; height: 300rpx; top: -50rpx; right: -50rpx; }
+  .c2 { width: 200rpx; height: 200rpx; bottom: 80rpx; left: -40rpx; }
+}
 
-  .user-card {
-    position: relative;
+/* 用户信息卡片 - 极简居中版 */
+.user-card {
+  margin: -140rpx 40rpx 40rpx; /* 增加左右边距，卡片显得更精致 */
+  background: #fff;
+  border-radius: $card-radius;
+  padding: 50rpx 30rpx;
+  box-shadow: 0 10rpx 30rpx rgba(255, 154, 158, 0.15);
+  position: relative;
+  z-index: 10;
+  
+  .user-content-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .avatar-box {
+    margin-bottom: 24rpx;
+    
+    .avatar {
+      width: 150rpx;
+      height: 150rpx;
+      border-radius: 50%;
+      border: 6rpx solid #fff;
+      box-shadow: 0 6rpx 16rpx rgba(255, 154, 158, 0.2);
+      background: #eee;
+    }
+  }
+  
+  .name-box {
+    text-align: center;
+    
+    .name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12rpx;
+      
+      .name { 
+        font-size: 40rpx; 
+        font-weight: 800; 
+        color: $text-main; 
+        margin-right: 12rpx; 
+      }
+      
+      .gender-icon {
+        width: 32rpx; height: 32rpx; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        &.male { background: #8fd3f4; }
+        &.female { background: #ff9a9e; }
+      }
+    }
+    
+    .role-tag {
+      display: inline-block;
+      font-size: 24rpx;
+      color: #999;
+      background: #f5f5f5;
+      padding: 6rpx 20rpx;
+      border-radius: 30rpx;
+      letter-spacing: 2rpx;
+    }
+  }
+}
+
+/* 菜单组 */
+.menu-group {
+  margin: 0 30rpx 30rpx;
+  background: #fff;
+  border-radius: $card-radius;
+  padding: 10rpx 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.02);
+  
+  .group-title {
+    font-size: 26rpx;
+    color: #bbb;
+    margin: 20rpx 0 10rpx;
+    padding-left: 10rpx;
+  }
+  
+  .menu-item {
     display: flex;
     align-items: center;
-    padding: 40rpx 30rpx 20rpx;
-    margin: 0 30rpx;
-    background: #fff;
-    border-radius: 20rpx;
-    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-    top: 80rpx;
-
-    // 头像区域
-    .avatar-wrap {
-      position: relative;
-      margin-right: 30rpx;
-
-      .avatar {
-        width: 120rpx;
-        height: 120rpx;
-        border-radius: 50%;
-        border: 4rpx solid #fff;
-        box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
-      }
-
-      .gender-tag {
-        position: absolute;
-        bottom: 10rpx;
-        right: 10rpx;
-        width: 40rpx;
-        height: 40rpx;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-size: 20rpx;
-        font-weight: 600;
-
-        &.male {
-          background: #2196f3;
-        }
-
-        &.female {
-          background: #e91e63;
-        }
-      }
+    padding: 28rpx 0;
+    border-bottom: 2rpx solid #f9f9f9;
+    
+    &:last-child { border-bottom: none; }
+    &.click-effect:active { opacity: 0.7; background-color: #fcfcfc; }
+    
+    .icon-box {
+      width: 64rpx; height: 64rpx;
+      border-radius: 20rpx; /* 方圆形更现代 */
+      display: flex; align-items: center; justify-content: center;
+      margin-right: 24rpx;
+      
+      &.pink { background: #fff0f0; }
+      &.blue { background: #f0f4ff; }
+      &.green { background: #f0fff4; }
+      &.orange { background: #fff7e6; }
+      &.red { background: #fff0f0; }
     }
-
-    // 基本信息
-    .user-basic {
-      flex: 1;
-
-      .user-name {
-        font-size: 36rpx;
-        font-weight: 700;
-        color: #222;
-        margin-bottom: 10rpx;
-      }
-
-      .user-desc {
-        font-size: 24rpx;
-        color: #666;
-        display: flex;
-        align-items: center;
-
-        .split {
-          margin: 0 10rpx;
-          color: #ccc;
-        }
-      }
-    }
+    
+    .label { font-size: 30rpx; color: $text-main; flex: 1; }
+    .value { font-size: 28rpx; color: #999; }
   }
 }
 
-// 详细信息区
-.info-section {
-  margin: 100rpx 30rpx 30rpx;
-
-  .section-title {
-    font-size: 30rpx;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 20rpx;
-    padding-left: 10rpx;
-    border-left: 6rpx solid #43a047;
-  }
-
-  .info-list {
-    background: #fff;
-    border-radius: 16rpx;
-    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-
-    .info-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24rpx 30rpx;
-      border-bottom: 1rpx solid #f5f5f5;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      .item-label {
-        display: flex;
-        align-items: center;
-        font-size: 28rpx;
-        color: #333;
-
-        text {
-          margin-left: 16rpx;
-        }
-      }
-
-      .item-value {
-        font-size: 28rpx;
-        color: #666;
-      }
-    }
-  }
-}
-
-// 功能操作区
-.action-section {
-  margin: 0 30rpx 40rpx;
-
-  .section-title {
-    font-size: 30rpx;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 20rpx;
-    padding-left: 10rpx;
-    border-left: 6rpx solid #43a047;
-  }
-
-  .action-list {
-    background: #fff;
-    border-radius: 16rpx;
-    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-
-    .action-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24rpx 30rpx;
-      border-bottom: 1rpx solid #f5f5f5;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      .action-label {
-        display: flex;
-        align-items: center;
-        font-size: 28rpx;
-        color: #333;
-
-        text {
-          margin-left: 16rpx;
-        }
-      }
-    }
-  }
-}
-
-// 底部版权
+/* 底部 */
 .footer {
-  padding: 30rpx 0 60rpx;
   text-align: center;
-
+  padding: 20rpx 0;
   .copyright {
     font-size: 22rpx;
-    color: #999;
+    color: #ccc;
+    letter-spacing: 2rpx;
   }
 }
 
-// 适配H5底部导航
-:deep(.tab-bar) {
-  margin-top: 20rpx;
+.safe-area-bottom {
+  height: constant(safe-area-inset-bottom);
+  height: env(safe-area-inset-bottom);
+  height: 40rpx;
 }
 </style>
