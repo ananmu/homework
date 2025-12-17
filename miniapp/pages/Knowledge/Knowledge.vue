@@ -1,66 +1,92 @@
 <template>
-	<scroll-view scroll-y="true" class="scroll">
-		<view class="container">
-			<!-- 顶部搜索栏 -->
-			<view class="search-box">
-				<view class="search-input-box">
-					<uni-search-bar bgColor="#f5f5f5" class="search-input" placeholder="搜索文章..." v-model="searchKeyword" @input="handleSearch"></uni-search-bar>
-				</view>
-			</view>
-			
-			<scroll-view scroll-x class="type-scroll">
-				<view 
-				class="type-tag" 
-				:key="t.typeId" 
-				v-for="t in articleTypeList"
-				:class="{active:currentType === t.typeId}" 
-				@tap="selectType(t.typeId)">{{t.typeName}}</view>
-			</scroll-view>
-		
-			<!-- 文章列表 -->
-			<scroll-view class="article-list" scroll-y @scrolltolower="loadMoreArticles" refresher-enabled
-				:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh">
-				<!-- 文章列表项 -->
-				<view class="article-item" v-for="(article, index) in articles" :key="article.id"
-					@click="goToDetail(article.id)">
-					<view class="article-info">
-						<view class="article-title">
-							<view class="left">{{ article.title }}</view>
-							<view class="right">卡德加</view>
-						</view>
-						<view class="article-desc">{{ formatContent(article.content) }}</view>
-						<view class="article-meta">
-							<view class="article-author image-father">
-							  <image class="image" src="/static/images/pageviews.png" mode="aspectFill" />
-							  {{ article.pageviews || 0 }}
-							</view>
-							<text class="article-date">{{ formatDate(article.createTime) }}</text>
-						</view>
-					</view>
-				</view>
-		
-				<!-- 加载状态 -->
-				<view class="loading-state" v-if="loading">
-					<text class="loading-text">加载中...</text>
-				</view>
-		
-				<!-- 加载完成 -->
-				<view class="loading-state" v-if="!hasMore && articles.length > 0">
-					<text class="loading-text">没有更多了</text>
-				</view>
-				
-				<!-- 空状态 -->
-				<view class="empty-state" v-if="articles.length === 0 && !loading">
-					<image class="empty-image" src="/static/empty.png"></image>
-					<text class="empty-text">暂无文章</text>
-				</view>
-				
-				<!-- #ifdef H5 -->
-					<TabBar />
-				<!-- #endif -->
-			</scroll-view>
-		</view>
-	</scroll-view>
+  <view class="page-container">
+    <view class="fixed-header">
+      <view class="search-box">
+        <uni-search-bar
+          class="custom-search"
+          placeholder="搜索喵星知识..."
+          bgColor="#f5f7fa"
+          :radius="100"
+          v-model="searchKeyword"
+          @input="handleSearch"
+          clearButton="auto"
+          cancelButton="none"
+        ></uni-search-bar>
+      </view>
+
+      <scroll-view scroll-x class="type-scroll" :show-scrollbar="false">
+        <view class="type-wrapper">
+          <view
+            class="type-tag"
+            v-for="t in articleTypeList"
+            :key="t.typeId"
+            :class="{ active: currentType === t.typeId }"
+            @tap="selectType(t.typeId)"
+          >
+            <text v-if="currentType === t.typeId">🐾</text>
+            {{ t.typeName }}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="header-placeholder"></view>
+
+    <scroll-view
+      class="article-scroll"
+      scroll-y
+      @scrolltolower="loadMoreArticles"
+      refresher-enabled
+      :refresher-triggered="isRefreshing"
+      @refresherrefresh="onRefresh"
+    >
+      <view class="list-padding">
+        <view
+          class="article-card"
+          v-for="(article, index) in articles"
+          :key="article.id"
+          @click="goToDetail(article.id)"
+        >
+          <view class="card-content">
+            <view class="article-header">
+              <text class="title">{{ article.title }}</text>
+              <view class="author-tag">喵博士</view>
+            </view>
+            
+            <view class="article-desc">
+              {{ formatContent(article.content) }}
+            </view>
+            
+            <view class="article-footer">
+              <view class="meta-item">
+                <text class="icon">🔥</text>
+                <text>{{ article.pageviews || 0 }} 热度</text>
+              </view>
+              <text class="date">{{ formatDate(article.createTime) }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="loading-state" v-if="loading">
+          <image class="loading-icon" src="/static/images/loading-cat.gif" mode="aspectFit" />
+          <text>正在加载喵...</text>
+        </view>
+
+        <view class="no-more-state" v-if="!hasMore && articles.length > 0">
+          <text>—— 到底啦 Meow ——</text>
+        </view>
+
+        <view class="empty-state" v-if="articles.length === 0 && !loading">
+          <image class="empty-image" src="/static/images/empty-cat.png" mode="aspectFit"></image>
+          <text class="empty-text">暂无相关文章，去别处看看吧~</text>
+        </view>
+        
+        <view class="safe-area-bottom"></view>
+      </view>
+      
+      <TabBar />
+      </scroll-view>
+  </view>
 </template>
 
 <script setup>
@@ -71,17 +97,15 @@ import { checkLogin } from '../../api/user.js'
 import TabBar from '@/components/TabBar.vue'
 
 /* 响应式数据 */
-const searchKeyword   = ref('')
-const articles        = ref([])
-const pageNum         = ref(1)
-const pageSize        = 10
-const total           = ref(0)
-const hasMore         = ref(true)
-const loading         = ref(false)
-const isRefreshing    = ref(false)
-const articleTypeList = ref([])
-const currentType     = ref(0)
-const pageviewList    = ref([])
+const searchKeyword    = ref('')
+const articles         = ref([])
+const pageNum          = ref(1)
+const pageSize         = 10
+const hasMore          = ref(true)
+const loading          = ref(false)
+const isRefreshing     = ref(false)
+const articleTypeList  = ref([])
+const currentType      = ref(0)
 
 // 1. 一进入页面就先检查登录
 onLoad(() => checkLoginStatus())
@@ -89,8 +113,8 @@ onLoad(() => checkLoginStatus())
 // 2. 登录检查函数
 async function checkLoginStatus() {
   const token = uni.getStorageSync('token')
-  if (!token) return redirectToLogin()   // 无 token 直接踢走
-  const res = await checkLogin()         // 有 token 再校验一次后端
+  if (!token) return redirectToLogin()
+  const res = await checkLogin()
   res.data ? initPage() : redirectToLogin()
 }
 
@@ -122,6 +146,7 @@ async function getArticles(isRefresh = false) {
   if (isRefresh) {
     pageNum.value = 1
     articles.value = []
+    hasMore.value = true // 重置 hasMore
   }
   if (!hasMore.value && !isRefresh) return
 
@@ -145,10 +170,9 @@ async function getArticles(isRefresh = false) {
 
     articles.value = isRefresh ? list : [...articles.value, ...list]
     hasMore.value = list.length === pageSize
-    pageNum.value++
+    if (hasMore.value) pageNum.value++
   } catch (err) {
-    uni.showToast({ title: '获取文章列表失败', icon: 'none' })
-    console.error('获取文章失败：', err)
+    // uni.showToast({ title: '获取文章列表失败', icon: 'none' })
   } finally {
     loading.value = false
     isRefreshing.value = false
@@ -157,22 +181,21 @@ async function getArticles(isRefresh = false) {
 
 // 文章类型数据获取
 async function getarticleTypesPage(){
-	try{
-		const params = {
-			pageNum:1,
-			pageSize:100,
-			sortField: 'createTime',
-			sortOrder: 'desc',
-		}
-		const res = await articleTypesPage(params)
-		
-		articleTypeList.value = [
-			{typeId:0,typeName:'全部'},
-			...(res.data.data || [])
-		]
-	}catch (err) {
-    uni.showToast({ title: '获取文章类型失败', icon: 'none' })
-    console.error('获取文章类型失败：', err)
+  try{
+    const params = {
+      pageNum:1,
+      pageSize:100,
+      sortField: 'createTime',
+      sortOrder: 'desc',
+    }
+    const res = await articleTypesPage(params)
+    
+    articleTypeList.value = [
+      {typeId:0,typeName:'全部'},
+      ...(res.data.data || [])
+    ]
+  }catch (err) {
+    // 静默处理或简单提示
   }
 }
 
@@ -186,22 +209,19 @@ async function getpageviewPage() {
       sortOrder: 'desc'
     })
     buildPvMap(res.data.data || [])
-    /* 已有文章时，把浏览量刷一遍 */
     if (articles.value.length) {
       articles.value.forEach(art => {
         art.pageviews = pvMap.value.get(art.id) || 0
       })
     }
-  } catch (err) {
-    uni.showToast({ title: '获取浏览量失败', icon: 'none' })
-    console.error('获取浏览量失败：', err)
-  }
-}	
-	
+  } catch (err) {}
+}  
+  
 // 4. 分类切换
 function selectType(typeId) {
+  if(currentType.value === typeId) return;
   currentType.value = typeId
-  getArticles(true)   //  true = 重新从第一页拿
+  getArticles(true) 
 }
 
 // 5. 触底加载更多
@@ -221,7 +241,7 @@ function handleSearch() {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => {
     getArticles(true)
-  }, 300)
+  }, 500)
 }
 
 function goToDetail(id) {
@@ -229,224 +249,231 @@ function goToDetail(id) {
 }
 
 function formatContent(html) {
-  if (!html) return '暂无内容'
+  if (!html) return '暂无内容简介...'
   const txt = html.replace(/<[^>]+>/g, '')
-  return txt.length > 100 ? txt.slice(0, 100) + '...' : txt
+  // 移除多余空白符
+  const cleanTxt = txt.replace(/\s+/g, ' ')
+  return cleanTxt.length > 80 ? cleanTxt.slice(0, 80) + '...' : cleanTxt
 }
 
 function formatDate(dateStr) {
   if (!dateStr) return ''
-  // ⚙️ iOS 日期兼容：统一格式为 yyyy/MM/dd HH:mm:ss
   const safeStr = dateStr.replace(/-/g, '/')
   const d = new Date(safeStr)
-  if (isNaN(d.getTime())) return dateStr  // 防止解析失败显示原文
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate()
-  ).padStart(2, '0')}`
+  if (isNaN(d.getTime())) return dateStr 
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
 }
 </script>
 
-<style scoped lang="scss">
-// 修复滚动容器高度计算
-.scroll {
-	height: 100vh;
-	box-sizing: border-box;
+<style lang="scss" scoped>
+/* 变量定义：暖色调 */
+$primary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+$bg-color: #f7f8fc;
+$text-main: #333;
+$text-sub: #999;
+$card-radius: 24rpx;
+
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: $bg-color;
+  overflow: hidden;
 }
 
-.container {
-	display: flex;
-	flex-direction: column;
-	height: 100%;
-	background-color: #f8f8f8;
-	box-sizing: border-box;
+/* 顶部固定栏 */
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.03);
 }
 
-// 搜索栏优化
+.header-placeholder {
+  height: 190rpx; /* 根据 header 高度调整 */
+}
+
+/* 搜索框 */
 .search-box {
-	padding: 20rpx 24rpx; // 统一左右内边距
-	background-color: #fff;
-	position: sticky;
-	top: 0;
-	z-index: 100;
-	box-sizing: border-box;
+  padding: 20rpx 24rpx 10rpx;
+}
+:deep(.uni-searchbar) {
+  padding: 0 !important;
+}
+:deep(.uni-searchbar__box) {
+  border: 2rpx solid transparent !important;
+  transition: all 0.3s;
+}
+:deep(.uni-searchbar__box:active) {
+  border-color: #ff9a9e !important;
+  background-color: #fff !important;
 }
 
-.search-input-box {
-	display: flex;
-	align-items: center;
-	border-radius: 60rpx;
-	padding: 0;
-	height: 70rpx;
-	box-sizing: border-box;
-}
-
-.search-input {
-	border-radius: 60rpx;
-	flex: 1;
-	height: 70rpx;
-	font-size: 28rpx;
-}
-
-// 分类横向滚动优化
+/* 分类滚动条 */
 .type-scroll {
   white-space: nowrap;
-  padding: 20rpx 24rpx 10rpx; // 统一左右内边距
-  background: #fff;
-  box-sizing: border-box;
+  padding: 10rpx 0 20rpx;
 }
-
+.type-wrapper {
+  display: flex;
+  padding: 0 24rpx;
+}
 .type-tag {
-  display: inline-block;
-  padding: 12rpx 28rpx;
-  margin: 0 10rpx 0 0; // 只保留右侧间距，左侧无
+  display: inline-flex;
+  align-items: center;
+  padding: 10rpx 30rpx;
+  margin-right: 20rpx;
   font-size: 28rpx;
-  color: #333;
-  border-radius: 30rpx;
-  background: #f2f2f2;
-  box-sizing: border-box;
-  // 第一个标签特殊处理
-  &:first-child {
-    margin-left: 0;
+  color: #666;
+  border-radius: 40rpx;
+  background: #f0f2f5;
+  transition: all 0.3s;
+  border: 2rpx solid transparent;
+
+  &.active {
+    background: $primary-gradient;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6rpx 16rpx rgba(255, 154, 158, 0.3);
+    transform: scale(1.05);
   }
 }
 
-.type-tag.active {
-  background: linear-gradient(135deg, #43a047, #81c784);
-  color: #fff;
+/* 文章列表区 */
+.article-scroll {
+  flex: 1;
+  height: 0;
+}
+.list-padding {
+  padding: 24rpx;
 }
 
-// 文章列表容器优化
-.article-list {
-	flex: 1;
-	padding: 20rpx 24rpx; // 统一左右内边距，保证卡片左右对称
-	box-sizing: border-box;
+/* 文章卡片 */
+.article-card {
+  background: #fff;
+  border-radius: $card-radius;
+  margin-bottom: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+  transition: all 0.2s;
+  border: 2rpx solid transparent;
+
+  &:active {
+    transform: scale(0.98);
+    background: #fcfcfc;
+  }
 }
 
-// 核心优化：文章卡片左右对称
-.article-item {
-	background-color: #fff;
-	border-radius: 16rpx;
-	margin-bottom: 20rpx;
-	padding: 30rpx; // 统一内边距，保证左右对称
-	box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
-	box-sizing: border-box;
-	width: 100%;
+.article-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16rpx;
+
+  .title {
+    font-size: 32rpx;
+    font-weight: 700;
+    color: $text-main;
+    line-height: 1.4;
+    flex: 1;
+    margin-right: 20rpx;
+    /* 限制两行 */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .author-tag {
+    font-size: 22rpx;
+    color: #ff9a9e;
+    background: #fff0f0;
+    padding: 4rpx 12rpx;
+    border-radius: 12rpx;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }
 
-.article-info {
-	width: 100%;
-	box-sizing: border-box;
-}
-
-// 文章标题优化
-.article-title {
-	font-size: 32rpx;
-	font-weight: 600;
-	color: #333;
-	margin-bottom: 16rpx;
-	line-height: 1.4;
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start; // 顶部对齐
-	
-	.left {
-	  flex: 1;
-	  margin-right: 16rpx; // 标题和右侧文字间距
-	  overflow: hidden;
-	  text-overflow: ellipsis;
-	  display: -webkit-box;
-	  -webkit-line-clamp: 2;
-	  -webkit-box-orient: vertical;
-	}
-	
-	.right {
-		color: #999;
-		font-size: 25rpx;
-		font-weight: normal;
-		white-space: nowrap; // 防止换行
-		flex-shrink: 0; // 不被挤压
-	}
-}
-
-// 文章描述优化
 .article-desc {
-	font-size: 28rpx;
-	color: #666;
-	margin-bottom: 20rpx;
-	line-height: 1.6;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	overflow: hidden;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 24rpx;
+  /* 限制三行 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
-// 文章元信息优化
-.article-meta {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	font-size: 24rpx;
-	color: #999;
-	padding-top: 10rpx;
-	border-top: 1px solid #f5f5f5;
-	
-	// 浏览量样式优化
-	.image-father {
-	  display: inline-flex;
-	  align-items: center;
-	  gap: 6rpx;
-	  font-size: 24rpx;
-	  color: #999;
-	  
-	  .image {
-	  	width: 40rpx;
-	  	height: 40rpx;
-	  	vertical-align: middle;
-	  	flex-shrink: 0;
-	  }
-	}
-	
-	.article-date {
-	  white-space: nowrap;
-	}
+.article-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2rpx solid #f5f5f5;
+  padding-top: 16rpx;
+  
+  .meta-item {
+    display: flex;
+    align-items: center;
+    font-size: 24rpx;
+    color: #999;
+    .icon { margin-right: 6rpx; font-size: 22rpx;}
+  }
+
+  .date {
+    font-size: 22rpx;
+    color: #bbb;
+  }
 }
 
-// 空状态优化
+/* 状态提示 */
+.loading-state, .no-more-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx 0;
+  gap: 10rpx;
+  
+  text {
+    font-size: 24rpx;
+    color: #999;
+  }
+  
+  .loading-icon {
+    width: 32rpx;
+    height: 32rpx;
+  }
+}
+
 .empty-state {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	padding: 100rpx 0;
-	margin-top: 40rpx;
-	
-	.empty-image {
-		width: 200rpx;
-		height: 200rpx;
-		margin-bottom: 20rpx;
-	}
-	
-	.empty-text {
-		font-size: 28rpx;
-		color: #999;
-	}
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  
+  .empty-image {
+    width: 240rpx;
+    height: 240rpx;
+    margin-bottom: 30rpx;
+    opacity: 0.8;
+  }
+  
+  .empty-text {
+    font-size: 28rpx;
+    color: #999;
+  }
 }
 
-// 加载状态优化
-.loading-state {
-	text-align: center;
-	padding: 30rpx 0;
-	margin-top: 20rpx;
-	
-	.loading-text {
-		font-size: 24rpx;
-		color: #999;
-	}
-}
-
-
-// 适配H5底部导航
-:deep(.tab-bar) {
-  margin-top: 20rpx;
+.safe-area-bottom {
+  height: constant(safe-area-inset-bottom);
+  height: env(safe-area-inset-bottom);
+  height: 40rpx; /* 额外底部留白 */
 }
 </style>
