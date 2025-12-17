@@ -1,223 +1,198 @@
 <template>
-  <!-- ======================== 加载与错误状态 ======================== -->
-  <!-- 如果数据正在加载，显示加载提示 -->
   <view v-if="loading" class="center">
-    <text class="loading-text">正在调取病历…</text>
+    <image class="loading-icon" src="/static/images/loading-cat.gif" mode="aspectFit" />
+    <text class="loading-text">喵医生正在努力调取病历…</text>
   </view>
 
-  <!-- 如果加载失败，显示错误提示和重试按钮 -->
   <view v-else-if="error" class="center">
-    <text class="error-text">病历调取失败</text>
+    <image class="error-icon" src="/static/images/error-cat.png" mode="aspectFit" />
+    <text class="error-text">病历调取失败 Meow~</text>
     <button class="retry" @click="loadAll">重新调取</button>
   </view>
 
-  <!-- ======================== 正文部分 ======================== -->
-  <!-- 当不处于加载或错误状态时，显示病历内容 -->
   <scroll-view v-else scroll-y class="page">
     
-    <!-- 病历头部信息 -->
-    <view class="record-header">
-      <!-- 左侧图标 -->
-      <image class="icon" src="/static/images/pig.jpg" mode="aspectFit" />
-      
-      <!-- 中间部分显示病名与编号 -->
-      <view class="title-wrap">
+    <view class="record-header-no-img">
+      <view class="header-top">
         <text class="name">{{ illnessData.illnessName }}</text>
-        <text class="id">病历编号：{{ illnessData.id }}</text>
+        <view class="update-info">
+          <text class="fire-icon">🔥</text>
+          <text>{{ illnessData.pageviews || 0 }} 热度</text>
+        </view>
       </view>
 
-      <!-- 右侧更新时间 -->
-      <text class="update">{{ illnessData.updateTime }} 更新</text>
+      <view class="header-bottom">
+        <text class="id-badge">编号：{{ illnessData.id }}</text>
+        <text class="time">更新于 {{ illnessData.updateTime ? illnessData.updateTime.split(' ')[0] : '' }}</text>
+      </view>
     </view>
 
-    <!-- ======================== 病因 / 诱因 ======================== -->
+    <view class="block first-block">
+      <view class="block-hd">
+        <image class="hd-icon" src="/static/images/icon-reason.png" />
+        <text class="hd-txt">诱因分析</text>
+      </view>
+      <view class="block-bd rich-text-wrap">
+        <mp-html :content="illnessData.includeReason" />
+      </view>
+    </view>
+
     <view class="block">
       <view class="block-hd">
-        <image class="hd-icon" src="/static/images/pig.jpg" />
-        <text class="hd-txt">病因 / 诱因</text>
+        <image class="hd-icon" src="/static/images/icon-symptom.png" />
+        <text class="hd-txt">主要症状</text>
       </view>
-      <view class="block-bd">
-        <!-- 使用 mp-html 组件来解析并渲染富文本（HTML内容） -->
-        <mp-html :content="illnessData.includeReason"></mp-html>
+      <view class="block-bd rich-text-wrap">
+        <mp-html :content="illnessData.illnessSymptom" />
       </view>
     </view>
 
-    <!-- ======================== 常见症状 ======================== -->
-    <view class="block">
+    <view class="block special-block">
       <view class="block-hd">
-        <image class="hd-icon" src="/static/images/pig.jpg" />
-        <text class="hd-txt">常见症状</text>
+        <image class="hd-icon" src="/static/images/icon-special.png" />
+        <text class="hd-txt special-txt">特殊症状 / 并发症</text>
       </view>
-      <view class="block-bd">
-        <mp-html :content="illnessData.illnessSymptom"></mp-html>
-      </view>
-    </view>
-
-    <!-- ======================== 特殊症状 ======================== -->
-    <view class="block">
-      <view class="block-hd">
-        <image class="hd-icon" src="/static/images/pig.jpg" />
-        <text class="hd-txt">特殊症状</text>
-      </view>
-      <view class="block-bd">
-        <mp-html :content="illnessData.specialSymptom"></mp-html>
+      <view class="block-bd rich-text-wrap">
+        <mp-html :content="illnessData.specialSymptom" />
       </view>
     </view>
 
-    <!-- ======================== 治疗药物 ======================== -->
     <view class="block drug-block">
       <view class="block-hd">
-        <image class="hd-icon" src="/static/images/pig.jpg" />
-        <text class="hd-txt">推荐治疗方案</text>
-        <text class="hd-sub">共 {{ medicineList.length }} 种药物</text>
+        <image class="hd-icon" src="/static/images/icon-medicine.png" />
+        <text class="hd-txt">推荐用药方案</text>
+        <view class="hd-sub-badge">共 {{ medicineList.length }} 种</view>
       </view>
 
-      <!-- 药物列表 -->
       <view class="drug-list">
-        <!-- 遍历药品数组 -->
         <view
           class="drug-card"
           v-for="m in medicineList"
           :key="m.id"
           @click="toDrugDetail(m.id)"
         >
-          <!-- 左侧药物图片 -->
-          <image class="drug-img" :src="m.imgPath" mode="aspectFill" />
+          <image 
+            class="drug-img" 
+            :src="m.imgPath || '/static/images/default-drug.png'" 
+            mode="aspectFill" 
+          />
           
-          <!-- 右侧药物信息 -->
           <view class="drug-info">
-            <!-- 药名与价格 -->
             <view class="info-hd">
               <text class="name">{{ m.medicineName }}</text>
               <text class="price">¥{{ m.medicinePrice }}</text>
             </view>
 
-            <!-- 品牌与功效 -->
             <text class="brand">{{ m.medicineBrand }}</text>
-            <text class="effect">{{ m.medicineEffect }}</text>
+            <text class="effect text-ellipsis-2">{{ m.medicineEffect }}</text>
 
-            <!-- 用法与禁忌标签 -->
             <view class="tags">
-              <text class="tag-small">用法：{{ m.usAge }}</text>
-              <text class="tag-small danger">禁忌：{{ m.taboo }}</text>
+              <text class="tag-small tag-usage">用法：{{ m.usAge }}</text>
+              <text class="tag-small tag-taboo" v-if="m.taboo">禁忌：{{ m.taboo }}</text>
             </view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- ======================== 底部时间戳 ======================== -->
     <view class="footer">
-      <text>创建时间：{{ illnessData.createTime }}</text>
-      <text>最后更新：{{ illnessData.updateTime }}</text>
+      <text>创建于 {{ illnessData.createTime }}</text>
+      <text>🐱 AI喵医生提供专业支持</text>
     </view>
+    
+    <view class="safe-area-bottom"></view>
   </scroll-view>
 </template>
 
 <script setup>
-// ======================================================
-// 1️⃣ 依赖导入区
-// ======================================================
-import { ref } from 'vue'  // Vue 3 响应式 API
-import { onLoad } from '@dcloudio/uni-app' // uni-app 的页面生命周期钩子
+import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import {
-  illnessGetinfo,         // 获取病历详情的接口
-  illnessMedicinePage,     // 获取病历与药物关联表的接口
-  medicineGetinfo          // 获取药品详情的接口
-} from '@/api/articles.js' // 引入API模块
+  illnessGetinfo,
+  illnessMedicinePage,
+  medicineGetinfo
+} from '@/api/articles.js'
 
 // ======================================================
-// 2️⃣ 响应式数据定义
+// 响应式数据定义
 // ======================================================
-const loading = ref(true)        // 是否正在加载
-const error = ref(false)         // 是否出现错误
-const illnessData = ref({})      // 存储病历数据
-const medicineList = ref([])     // 存储药品列表
-const illnessId = ref('')        // 当前病历ID
+const loading = ref(true)
+const error = ref(false)
+const illnessData = ref({})
+const medicineList = ref([])
+const illnessId = ref('')
 
 // ======================================================
-// 3️⃣ 页面加载时执行（uni-app生命周期）
+// 页面加载
 // ======================================================
 onLoad((opt) => {
-  illnessId.value = opt.id     // 从页面参数中取出病历id
-  loadAll()                    // 调用统一加载函数
+  illnessId.value = opt.id
+  loadAll()
 })
 
 // ======================================================
-// 4️⃣ 核心函数区
+// 核心函数区
 // ======================================================
 
-/**
- * 统一加载所有数据：病历信息 + 药品列表
- */
 async function loadAll() {
   loading.value = true
   error.value = false
   try {
-    await getIllnessInfo()    // 获取病历详情
-    await getMedicineList()   // 获取药品列表
+    await getIllnessInfo()
+    await getMedicineList()
   } catch {
-    error.value = true        // 任何一步失败都显示错误
+    error.value = true
   } finally {
-    loading.value = false     // 不论成功失败，都结束加载
+    // 增加一个短暂的延时，让加载动画更平滑
+    setTimeout(() => {
+      loading.value = false
+    }, 300)
   }
 }
 
-/**
- * 获取病历信息
- */
 async function getIllnessInfo() {
   const res = await illnessGetinfo({ id: illnessId.value })
-  // 将接口返回的数据存储到 illnessData
   illnessData.value = res.data
 }
 
-/**
- * 获取该病对应的药品列表
- */
 async function getMedicineList() {
-  // 调用接口，获取所有病历-药品关联信息
   const rel = await illnessMedicinePage({
     pageNum: 1,
     pageSize: 100
   })
 
-  // 过滤出当前病历关联的药品ID
   const ids = rel.data.data
     .filter(i => i.illnessId === illnessData.value.id)
     .map(i => i.medicineId)
 
-  // 如果没有药物，直接返回
-  if (!ids.length) return
+  if (!ids.length) {
+    medicineList.value = [] // 确保清空
+    return
+  }
 
-  // 根据药品ID数组，发起多个并行请求
   const tasks = ids.map(id => medicineGetinfo({ id }))
-
-  // Promise.all 同时等待所有请求完成
   const resArr = await Promise.all(tasks)
-
-  // 把每个药品的返回数据提取出来存入数组
   medicineList.value = resArr.map(r => r.data)
 }
 
-/**
- * 跳转到药品详情页
- */
 function toDrugDetail(id) {
   uni.navigateTo({ url: `/pages/medicine/medicineDetail?id=${id}` })
 }
 </script>
 
 <style lang="scss" scoped>
-/* ======================== 全局样式变量 ======================== */
-$primary: #0d7377;    /* 主色调（青绿色） */
-$danger: #e63946;     /* 危险色（红色） */
-$radius: 24rpx;       /* 圆角大小 */
-$shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06); /* 阴影 */
+/* ======================== 全局样式变量 (暖色调) ======================== */
+$primary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+$primary-light: #fff0f0;
+$danger: #ff6b6b;
+$text-main: #333;
+$text-sub: #999;
+$radius: 32rpx;
+$shadow: 0 10rpx 30rpx rgba(255, 154, 158, 0.15);
 
 /* ======================== 页面布局 ======================== */
 .page {
-  background: #f8f9fa;
+  background: linear-gradient(180deg, #fff1eb 0%, #f7f8fc 100%);
   min-height: 100vh;
 }
 
@@ -228,101 +203,156 @@ $shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06); /* 阴影 */
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: #fff1eb;
+
+  .loading-icon, .error-icon {
+    width: 200rpx;
+    height: 200rpx;
+    margin-bottom: 30rpx;
+  }
 
   .loading-text,
   .error-text {
     font-size: 32rpx;
-    color: #999;
+    color: $text-sub;
   }
 
   .retry {
-    margin-top: 32rpx;
-    padding: 12rpx 56rpx;
+    margin-top: 40rpx;
+    padding: 16rpx 60rpx;
     font-size: 30rpx;
     color: #fff;
-    background: $primary;
+    background: $primary-gradient;
     border-radius: 50rpx;
+    box-shadow: 0 6rpx 16rpx rgba(255, 154, 158, 0.3);
+    border: none;
+    &:active { transform: scale(0.98); }
   }
 }
 
-/* ======================== 病历头部 ======================== */
-.record-header {
-  display: flex;
-  align-items: center;
-  background: $primary;
+/* ======================== 病历头部 (无图版) ======================== */
+.record-header-no-img {
+  background: $primary-gradient;
   color: #fff;
-  padding: 40rpx;
+  /* 增加顶部内边距，让内容不要太靠上 */
+  padding: 60rpx 40rpx 80rpx; 
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
+  box-shadow: 0 10rpx 20rpx rgba(255, 154, 158, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
 
-  .icon {
-    width: 80rpx;
-    height: 80rpx;
-    margin-right: 24rpx;
-  }
-
-  .title-wrap {
-    flex: 1;
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    
     .name {
-      display: block;
-      font-size: 44rpx;
-      font-weight: 700;
+      font-size: 48rpx; /* 加大字体 */
+      font-weight: 800;
+      line-height: 1.3;
+      text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.1);
+      flex: 1; /* 占据左侧空间 */
+      margin-right: 20rpx;
     }
-    .id {
-      display: block;
+
+    .update-info {
       font-size: 24rpx;
-      opacity: 0.85;
-      margin-top: 6rpx;
+      opacity: 0.95;
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.25);
+      padding: 6rpx 16rpx;
+      border-radius: 30rpx;
+      white-space: nowrap;
+      flex-shrink: 0; /* 不被挤压 */
+      .fire-icon { margin-right: 6rpx; font-size: 22rpx;}
     }
   }
 
-  .update {
+  .header-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-size: 24rpx;
-    opacity: 0.85;
+    opacity: 0.9;
+    
+    .id-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4rpx 12rpx;
+      border-radius: 8rpx;
+      letter-spacing: 1rpx;
+    }
+    
+    .time {
+      font-style: italic;
+    }
   }
 }
 
 /* ======================== 通用内容块 ======================== */
 .block {
-  margin: 24rpx 24rpx 0;
+  margin: 0 24rpx 30rpx;
   background: #fff;
   border-radius: $radius;
   box-shadow: $shadow;
   padding: 32rpx;
+  
+  /* 第一个卡片向上偏移量加大，产生更强的层叠感 */
+  &.first-block { margin-top: -50rpx; }
 
   &-hd {
     display: flex;
     align-items: center;
     margin-bottom: 24rpx;
+    padding-bottom: 16rpx;
+    border-bottom: 2rpx solid #f5f5f5;
 
     .hd-icon {
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: 12rpx;
+      width: 44rpx;
+      height: 44rpx;
+      margin-right: 16rpx;
     }
 
     .hd-txt {
       font-size: 34rpx;
-      font-weight: 600;
-      color: #222;
+      font-weight: 700;
+      color: $text-main;
     }
+    
+    /* 特殊症状标题标红 */
+    .special-txt { color: $danger; }
 
-    .hd-sub {
+    .hd-sub-badge {
       margin-left: auto;
-      font-size: 26rpx;
-      color: #999;
+      font-size: 24rpx;
+      color: #ff9a9e;
+      background: #fff0f0;
+      padding: 4rpx 16rpx;
+      border-radius: 20rpx;
     }
   }
 
-  &-bd {
-    .content {
-      font-size: 32rpx;
-      line-height: 1.6;
-      color: #444;
-      &.special {
-        color: $danger;
-        font-weight: 600;
-      }
+  /* 富文本容器样式 */
+  .rich-text-wrap {
+    font-size: 30rpx;
+    line-height: 1.7;
+    color: #555;
+    /* 确保富文本内的图片自适应 */
+    :deep(img) {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12rpx;
+      margin: 10rpx 0;
     }
   }
+}
+
+/* 特殊症状卡片强调 */
+.special-block {
+  border: 2rpx solid #ffecec;
+  background: #fffbfc;
 }
 
 /* ======================== 药品列表 ======================== */
@@ -335,22 +365,31 @@ $shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06); /* 阴影 */
 
 .drug-card {
   display: flex;
-  background: #f8f9fa;
+  background: #fff; /* 卡片背景改回白色，更干净 */
   border-radius: $radius;
   padding: 24rpx;
   gap: 24rpx;
+  border: 2rpx solid #f5f5f5;
+  transition: all 0.2s;
+
+  &:active {
+    background: #f9f9f9;
+    transform: scale(0.99);
+  }
 
   .drug-img {
     width: 160rpx;
     height: 160rpx;
-    border-radius: 12rpx;
+    border-radius: 20rpx;
     flex-shrink: 0;
+    border: 1rpx solid #eee;
   }
 
   .drug-info {
     flex: 1;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 
     .info-hd {
       display: flex;
@@ -358,26 +397,30 @@ $shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06); /* 阴影 */
       align-items: baseline;
 
       .name {
-        font-size: 36rpx;
+        font-size: 34rpx;
         font-weight: 700;
-        color: #222;
+        color: $text-main;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .price {
-        font-size: 40rpx;
+        font-size: 38rpx;
         color: $danger;
         font-weight: 800;
+        margin-left: 10rpx;
       }
     }
 
     .brand {
-      font-size: 28rpx;
-      color: #666;
-      margin-top: 6rpx;
+      font-size: 26rpx;
+      color: $text-sub;
+      margin-top: 8rpx;
     }
 
-    .effect {
-      font-size: 30rpx;
-      color: #555;
+    .text-ellipsis-2 {
+      font-size: 28rpx;
+      color: #666;
       margin-top: 12rpx;
       line-height: 1.5;
       display: -webkit-box;
@@ -393,31 +436,42 @@ $shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.06); /* 阴影 */
       gap: 12rpx;
 
       .tag-small {
-        font-size: 24rpx;
-        color: $primary;
-        background: rgba($primary, 0.06);
+        font-size: 22rpx;
         padding: 6rpx 16rpx;
-        border-radius: 8rpx;
+        border-radius: 12rpx;
+        
+        /* 用法标签：暖橙色 */
+        &.tag-usage {
+          color: #ff9a9e;
+          background: #fff0f0;
+          border: 1rpx solid #ffdbdb;
+        }
 
-        &.danger {
+        /* 禁忌标签：红色 */
+        &.tag-taboo {
           color: $danger;
-          background: rgba($danger, 0.06);
+          background: #ffebeb;
+          border: 1rpx solid #ffd6d6;
         }
       }
     }
   }
 }
 
-/* ======================== 底部时间 ======================== */
+/* ======================== 底部 ======================== */
 .footer {
   text-align: center;
-  font-size: 24rpx;
-  color: #aaa;
-  padding: 40rpx 0 60rpx;
+  font-size: 22rpx;
+  color: #bbb;
+  padding: 40rpx 0;
 
   text {
     display: block;
     margin-top: 8rpx;
   }
+}
+.safe-area-bottom {
+  height: constant(safe-area-inset-bottom);
+  height: env(safe-area-inset-bottom);
 }
 </style>
